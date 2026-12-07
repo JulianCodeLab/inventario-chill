@@ -12,7 +12,7 @@
 | Nivel académico / tipo de entrega | Pregrado / Proyecto |
 | Repositorio | https://github.com/JulianCodeLab/inventario-chill |
 | Rama de la entrega | `entrega-semanas7-8` |
-| Pull Request | [PENDIENTE: enlace del PR] |
+| Pull Request | https://github.com/JulianCodeLab/inventario-chill/pull/2 |
 | Fecha | [PENDIENTE: fecha de entrega definitiva] |
 | Enlace del video | [PENDIENTE: enlace del video único; ver sección 18] |
 
@@ -167,7 +167,8 @@ Las pruebas reemplazan la conexión a PostgreSQL por un `MagicMock`. Comprueban 
 |---|---|---|---|
 | Línea base (`main`, `fbb8d3d`) | Windows 11, Python 3.12.10, pytest 9.2.0, entorno virtual aislado | 33 aprobadas, 0 fallidas, 0 omitidas | E01 |
 | Rama `entrega-semanas7-8` | Mismo entorno | **37 aprobadas, 0 fallidas, 0 omitidas** (0,56 s) | E02 |
-| GitHub Actions | `ubuntu-24.04`, Python 3.12 | [PENDIENTE: resultado del run] | E05 |
+| GitHub Actions, push (run 47761085194) | `ubuntu-24.04`, Python 3.12.16, pytest 9.2.0 | **37 aprobadas** (0,83 s); imagen `inventario-chill-app:ci-1` construida; artefacto `reporte-pytest` | E05 |
+| GitHub Actions, pull_request (run 47761260361) | Mismo runner | Check aprobado (36 s) | E04 |
 | Jenkins (PC de Julián) | `python:3.12-slim` | [PENDIENTE: ejecución nueva después del merge] | E09 |
 
 La ejecución #2 de Jenkins sobre `main` (semana 5) terminó con 33 pruebas aprobadas. Es un **antecedente histórico** y no valida los cambios de esta entrega.
@@ -223,7 +224,7 @@ En clase, el docente mencionó un cobro de 15 USD una vez agotados los créditos
 
 Un colaborador no puede autorizar la GitHub App de Travis en un repositorio de otra persona: ese paso le corresponde al propietario.]
 
-**Plataforma que ejecutó realmente el proyecto:** [PENDIENTE: «GitHub Actions» o «Travis CI», según la evidencia E05/E06].
+**Plataforma que ejecutó realmente el proyecto (al 7 de diciembre de 2026):** **GitHub Actions** (sección 8.3). Travis CI **no se ha ejecutado**: `.travis.yml` es una configuración preparada. Esta línea se actualiza si el intento de la sección 7.3 consigue ejecutarla.
 
 ## 8. Uso de GitHub Actions como alternativa
 
@@ -245,7 +246,12 @@ Las versiones mayores de las acciones se verificaron el 6 de diciembre de 2026 e
 
 ### 8.3 Ejecución
 
-[PENDIENTE: enlace al run, resultado, número de pruebas y duración (E05)].
+| Run | Evento | Resultado |
+|---|---|---|
+| [47761085194](https://github.com/JulianCodeLab/inventario-chill/actions/runs/47761085194) | `push` a `entrega-semanas7-8` (commit `1d35840`), 7 de diciembre de 2026 | ✅ Success en 31 s: Python 3.12.16, **37 aprobadas** en 0,83 s, imagen `inventario-chill-app:ci-1` construida, 1 artefacto (`reporte-pytest`) |
+| [47761260361](https://github.com/JulianCodeLab/inventario-chill/actions/runs/47761260361) | `pull_request` #2 hacia `main` | ✅ Check aprobado en 36 s |
+
+Evidencias: captura del resumen del run (E05), log del paso de pruebas (`E05-github-actions-log-pytest.txt`) y el PR con sus checks (E04).
 
 ## 9. Situación de Codeship y consulta pendiente
 
@@ -319,7 +325,8 @@ Frente a Jenkins, la CI en la nube (Travis o GitHub Actions) valida cada push y 
 | 2026-11-24 | `fbb8d3d` | Julián David Ortiz | Merge del PR #1 (`semana5-jenkins`) | — |
 | 2026-12-06 | `e58f4a7` | SebastianMax | Pruebas CRUD: SQL, lectura con productos y token CSRF incorrecto | `app/tests/test_app.py`, evidencias E01–E02 |
 | 2026-12-06 | `e2f96e8` | SebastianMax | Configuración de Travis CI y workflow de GitHub Actions | `.travis.yml`, `.github/workflows/ci.yml` |
-| [PENDIENTE] | [ver PR] | SebastianMax | Documentación de la entrega, guion del video y evidencias | `docs/` |
+| 2026-12-06 | `1d35840` | SebastianMax | Documentación base, guion del video y capturas de evidencia | `docs/` |
+| 2026-12-07 | [ver PR #2] | SebastianMax | Resultados de GitHub Actions y evidencias E04–E05 | `docs/` |
 
 Un commit muestra quién hizo ese cambio, pero no recoge toda la participación de cada integrante. Las responsabilidades completas están en la sección 16.
 
@@ -329,7 +336,7 @@ Un commit muestra quién hizo ese cambio, pero no recoge toda la participación 
 |---|---|---|---|
 | 1 | En el equipo del colaborador no había Git, GitHub CLI ni Python (solo el acceso directo de la Microsoft Store) | Equipo sin preparar | Instalación con `winget` de Git, GitHub CLI 2.106.1 y Python 3.12.10 |
 | 2 | `gh auth login` no terminó en los 2 minutos de espera | El código de un solo uso esperaba la autorización en el navegador | Introducir el código en https://github.com/login/device; luego `gh auth status` confirmó la sesión |
-| 3 | `git push` rechazado: «refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope» (E03) | El token de GitHub CLI no tenía el alcance `workflow` | `gh auth refresh -h github.com -s workflow` y repetir el push. [PENDIENTE: confirmar] |
+| 3 | `git push` rechazado: «refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope» (E03) | El token de GitHub CLI no tenía el alcance `workflow` | `gh auth refresh -h github.com -s workflow` (el token quedó con `workflow`) y repetir el push: aceptado el 7 de diciembre de 2026 |
 | 4 | Avisos «LF will be replaced by CRLF» al hacer commit | Conversión de fin de línea de Git en Windows; también apareció en la semana 5 | No afecta a Jenkins ni a la CI; los archivos se guardan con LF en el repositorio |
 | 5 | Travis exige validar una tarjeta (según su FAQ) | Política actual de Travis CI | Usar GitHub Actions como alternativa autorizada. [PENDIENTE: evidencia propia, E06] |
 | 6 | Codeship sin soporte desde enero de 2026 | Fin de vida anunciado por CloudBees | Documentación y equivalencia funcional; consulta al docente (sección 9.6) |
@@ -388,8 +395,8 @@ Las evidencias de las semanas 3 y 5 son antecedentes históricos y conservan su 
 | E01 | `E01-pytest-linea-base-33-aprobadas.png` y `E01-pytest-linea-base-main.txt` (salida completa) | pytest sobre `main` antes de cualquier cambio | Tener una línea base real | 33 aprobadas | Pruebas existentes | ✅ Obtenida |
 | E02 | `E02-pytest-37-aprobadas.png` y `E02-pytest-rama-entrega.txt` (salida completa) | pytest sobre la rama con las pruebas reforzadas | Validar los cambios en local | 37 aprobadas | Pruebas CRUD | ✅ Obtenida |
 | E03 | `E03-push-rechazado-sin-scope-workflow.txt` | Primer `git push` de la rama | Registrar un problema real | Rechazado por falta del alcance `workflow` | Solución de problemas | ✅ Obtenida |
-| E04 | [Captura: PR en GitHub] | Abrir el PR hacia `main` | Mostrar la integración revisable | [PENDIENTE] | GitHub / historial | ⏳ Pendiente |
-| E05 | [Captura: run de GitHub Actions] | Push / PR dispara el workflow | Demostrar una CI remota ejecutada | [PENDIENTE] | CI remota | ⏳ Pendiente |
+| E04 | `E04-pull-request-2.png` | Crear el PR #2 de `entrega-semanas7-8` hacia `main` | Mostrar la integración revisable | PR abierto, 3 commits, 2 checks | GitHub / historial | ✅ Obtenida |
+| E05 | `E05-github-actions-run-exitoso.png` y `E05-github-actions-log-pytest.txt` | El push dispara el workflow CI | Demostrar una CI remota ejecutada | Success en 31 s; 37 aprobadas; 1 artefacto | CI remota (alternativa a Travis) | ✅ Obtenida |
 | E06 | [Captura: pantallas de Travis CI] | El propietario intenta conectar Travis | Documentar el resultado real con Travis | [PENDIENTE] | Travis CI | ⏳ Pendiente (Julián) |
 | E07 | `E07-aviso-fin-de-vida-codeship.png` | Abrir el aviso oficial de CloudBees (6 de diciembre de 2026) | Respaldar el estado de Codeship | Se ven la URL oficial y el texto completo del aviso | Codeship | ✅ Obtenida |
 | E08 | [Captura: configuración del job en Jenkins con `*/main`] | Revisar el job después del merge | Confirmar la rama | [PENDIENTE] | Jenkins | ⏳ Pendiente (Julián) |
@@ -403,10 +410,10 @@ Reglas para las capturas: que sean legibles, que no muestren secretos (contrase�
 
 | Requisito | Implementación | Evidencia | Estado |
 |---|---|---|---|
-| Integración con contenedores | Dockerfile y Compose conservados; `docker build` en la CI | E05, E10 | ✅ Configurada · ⏳ Ejecución nueva pendiente |
+| Integración con contenedores | Dockerfile y Compose conservados; `docker build` en la CI | E05, E10 | ✅ Build verificado en GitHub Actions · ⏳ Despliegue en Jenkins pendiente |
 | Jenkins | Pipeline de la semana 5 sin cambios, compatible con las 37 pruebas | E08–E10 | ⏳ Ejecución nueva pendiente (Julián) |
 | Travis CI | `.travis.yml` preparado | E06 | 🟡 Preparado, no ejecutado |
-| Alternativa a Travis | `.github/workflows/ci.yml` | E05 | [PENDIENTE: ✅ si el run termina en verde] |
+| Alternativa a Travis | `.github/workflows/ci.yml` | E04, E05 | ✅ Ejecutado en remoto (push y PR) |
 | Codeship | Documentación, estado oficial y equivalencia funcional | E07 | 🔴 Bloqueado (fin de vida) · consulta pendiente |
 | Pruebas CRUD | 37 pruebas (crear, leer, actualizar, eliminar) | E02 | ✅ Verificado en local |
 | Historial de cambios | Sección 11 | `git log`, PR | ✅ |
