@@ -1,521 +1,582 @@
-# Proyecto de software basado en herramientas de integración continua
+::: {custom-style="Portada"}
+\ 
 
-## Entrega 3 y sustentación (semanas 7 y 8): contenedores, Jenkins, Travis CI y Codeship
+**Proyecto de software basado en herramientas de integración continua**
 
-| Campo | Dato |
-|---|---|
-| Integrantes | Yenny Patricia Arias Siso · Jhoan Camacho Olarte · Sebastian Serrano Almanza · Julian David Ortiz Bedoya · Jhonatan David Lopez Bermudez *(tomados de la portada de la entrega de la semana 5; [PENDIENTE: el grupo confirma que la lista sigue vigente])* |
-| Módulo | Énfasis Profesional I (Integración Continua) |
-| Grupo | B03 |
-| Docente | Edward Reyes Corredor |
-| Institución | Politécnico Grancolombiano |
-| Nivel académico / tipo de entrega | Pregrado / Proyecto |
-| Repositorio | https://github.com/JulianCodeLab/inventario-chill |
-| Rama de la entrega | `entrega-semanas7-8` |
-| Pull Request | https://github.com/JulianCodeLab/inventario-chill/pull/2 |
-| Fecha | [PENDIENTE: fecha de entrega definitiva] |
-| Enlace del video | [PENDIENTE: enlace del video único; ver sección 18] |
+Entrega Semanas 7 y 8: Travis CI, Codeship e integración final
 
-> **Documento base.** Este archivo es una base técnica para que el grupo redacte el documento final. Los datos técnicos y las evidencias son reales y verificables; las responsabilidades, opiniones, fechas y enlaces marcados como [PENDIENTE] los completan los integrantes. Las capturas están en `docs/evidencias/`.
->
-> **Nota de formato.** Este archivo está en Markdown. Contiene la estructura y las referencias, pero no es la versión final con formato APA paginado. En la sección 20 están las instrucciones para exportarlo a Word o PDF.
+\ 
 
----
+Yenny Patricia Arias Siso
 
-## Tabla de contenido
+Jhoan Camacho Olarte
 
-1. [Introducción](#1-introducción)
-2. [Objetivos y alcance](#2-objetivos-y-alcance)
-3. [Requisitos originales y aclaraciones del docente](#3-requisitos-originales-y-aclaraciones-del-docente)
-4. [Estado inicial y arquitectura conservada](#4-estado-inicial-y-arquitectura-conservada)
-5. [Pruebas CRUD](#5-pruebas-crud)
-6. [Integración de GitHub, Docker y Jenkins](#6-integración-de-github-docker-y-jenkins)
-7. [Travis CI y plataforma remota utilizada](#7-travis-ci-y-plataforma-remota-utilizada)
-8. [Uso de GitHub Actions como alternativa](#8-uso-de-github-actions-como-alternativa)
-9. [Situación de Codeship y consulta pendiente](#9-situación-de-codeship-y-consulta-pendiente)
-10. [Qué aporta cada herramienta al proyecto](#10-qué-aporta-cada-herramienta-al-proyecto)
-11. [Historial de cambios](#11-historial-de-cambios)
-12. [Problemas reales y soluciones](#12-problemas-reales-y-soluciones)
-13. [Procedimiento paso a paso](#13-procedimiento-paso-a-paso)
-14. [Evidencias](#14-evidencias)
-15. [Matriz de requisitos](#15-matriz-de-requisitos)
-16. [Responsabilidades por integrante](#16-responsabilidades-por-integrante)
-17. [Opiniones y aprendizajes individuales](#17-opiniones-y-aprendizajes-individuales)
-18. [Video de sustentación](#18-video-de-sustentación)
-19. [Limitaciones y tareas pendientes](#19-limitaciones-y-tareas-pendientes)
-20. [Indicaciones para exportar a Word/PDF con normas APA 7](#20-indicaciones-para-exportar-a-wordpdf-con-normas-apa-7)
-21. [Referencias](#21-referencias)
+Sebastian Serrano Almanza
 
----
+Julian David Ortiz Bedoya
 
-## 1. Introducción
+Jhonatan David Lopez Bermudez
 
-Inventario Chill es una aplicación web en Flask que registra, consulta, actualiza y elimina productos (CRUD) sobre PostgreSQL 16. En la semana 3 se contenerizó con Docker en dos servicios comunicados, `app` y `db`. En la semana 5 se automatizó con un pipeline de Jenkins que tiene las etapas Checkout, Build, Test y Deploy local.
+\ 
 
-En esta tercera entrega, el enunciado pide que la plataforma quede integrada con contenedores, Jenkins, Travis CI y Codeship. También pide un documento con el historial de cambios, las soluciones a los problemas, las responsabilidades y las opiniones del equipo (Politécnico Grancolombiano, s.f.). Este documento explica qué se implementó, qué se verificó y qué sigue pendiente. Además, separa lo que se dijo en clase del estado actual de los servicios, consultado en su documentación oficial.
+Módulo: Énfasis Profesional I (Integración Continua)
 
-## 2. Objetivos y alcance
+Nivel académico: Pregrado
 
-### 2.1 Objetivo general
+Tipo de entrega: Proyecto y sustentación
 
-Completar la integración continua de Inventario Chill añadiendo una CI remota, que se activa con cada push y con cada Pull Request de GitHub, a la integración local ya existente con Docker y Jenkins, sin modificar la aplicación ni su infraestructura.
+Docente: Edward Reyes Corredor
 
-### 2.2 Objetivos específicos
+Politécnico Grancolombiano
 
-- Reforzar las pruebas pytest de las cuatro operaciones CRUD sin reducir la cobertura existente.
-- Dejar `.travis.yml` preparado y reproducible en la raíz del repositorio.
-- Implementar GitHub Actions como alternativa autorizada si Travis CI exige pago.
-- Documentar el estado de Codeship con evidencia oficial y preparar la consulta académica correspondiente.
-- Consolidar el historial, los problemas, las responsabilidades y las opiniones, y preparar el guion del video.
+Diciembre del 2026
+:::
 
-### 2.3 Alcance
-
-**Incluido:** pruebas en `app/tests/test_app.py`, archivos `.travis.yml` y `.github/workflows/ci.yml`, este documento, `docs/guion-sustentacion.md` y las evidencias en `docs/evidencias/`.
-
-**Fuera del alcance:** cambios en la aplicación, el Dockerfile, los archivos Compose, el SQL o el Jenkinsfile; publicar imágenes; desplegar en servicios externos; exponer el Jenkins local a Internet.
-
-## 3. Requisitos originales y aclaraciones del docente
-
-### 3.1 Enunciado original
-
-Para las semanas 7 y 8, la guía del proyecto indica: «la plataforma de software debe estar totalmente integrada con contenedores, Jenkins, Travis CI y Codeship. El historial de cambios y sugerencias para la solución de problemas deben estar consolidados en un documento, así como las responsabilidades y opiniones» (Politécnico Grancolombiano, s.f., p. 5).
-
-### 3.2 Aclaraciones de la sesión del 30 de noviembre de 2026
-
-La siguiente información proviene de la transcripción de la sesión sincrónica del grupo B03 (Reyes Corredor, 2026). Es lo que dijo el docente en la clase. No es una verificación del estado actual de los servicios, que se revisa en las secciones 7 a 9.
-
-| Tema | Lo dicho en la sesión (marca de tiempo) |
-|---|---|
-| Alternativas a Travis | Si Travis cobra, se puede usar otra herramienta similar, por ejemplo GitHub Actions, CircleCI, AppVeyor o Buildkite: «Es válido si ustedes ven que de pronto Travis [...] les va a cobrar» (10:43 a 14:44). A la propuesta de un estudiante de usar GitHub Actions responde que busquen una herramienta «que sea gratuita y que la puedan implementar. No hay problema» (59:55). |
-| No pagar | «la idea es que no paguen [...] porque se supone que el proyecto la idea es integrarlo con herramientas de software libre» (aprox. 14:44 en adelante). |
-| Travis frente a Jenkins | No se trata de reemplazar Jenkins, sino de explicar qué aporta la herramienta en la nube que Jenkins no ofrece (19:35 a 20:31). |
-| Codeship | Hay que revisar qué características tiene y qué le aporta al proyecto, tomar pantallazos y documentarlo (1:00:18 en adelante). La autorización para reemplazar Travis **no** menciona a Codeship de forma explícita. |
-| Documento | Debe incluir responsabilidades («Juan hizo esto...») y opiniones de cada integrante. |
-| Video | Deben participar todos y puede durar de 5 a 10 minutos. Se puede grabar por partes, pero se entrega unido en un solo video. Hay que verificar que el docente pueda abrir el enlace (1:02:48 a 1:05:35). |
-| Fechas | Según la sesión, la entrega se abre el sábado 5 de diciembre y cierra el 8 de diciembre de 2026. [PENDIENTE: confirmar fecha y hora efectivas en el aula virtual]. |
-
-El tutorial del aula sobre Travis CI crea un repositorio de ejemplo con `hola.py` (*Integración de Travis CI con GitHub*, s.f.). En esta entrega se aplicó el mismo procedimiento al repositorio existente `inventario-chill` y a sus pruebas reales, sin crear un repositorio nuevo.
-
-### 3.3 Requisitos definidos por el grupo
-
-- Incluir `.travis.yml` en la raíz como configuración preparada.
-- Usar formato APA 7. Es un requisito definido por el grupo; no se encontró en los materiales del docente que se revisaron.
-- Documentar la limitación de Docker en el plan gratuito de Codeship (ver la sección 9.2 sobre qué se pudo verificar).
-
-## 4. Estado inicial y arquitectura conservada
-
-### 4.1 Diagnóstico inicial (6 de diciembre de 2026)
-
-Se clonó el repositorio y se creó la rama `entrega-semanas7-8` a partir de `origin/main`, en el commit `fbb8d3d` («Merge pull request #1 from JulianCodeLab/semana5-jenkins»). El repositorio no tenía `AGENTS.md`. Todos los datos de referencia coincidieron con los archivos:
-
-| Elemento | Valor verificado en `main` |
-|---|---|
-| Lenguaje y librerías | Python 3.12 (`python:3.12-slim`), `Flask>=3.1,<4`, `psycopg[binary]>=3.2,<4` |
-| Base de datos | `postgres:16`, inicializada con `database/init.sql` (tabla `productos`) |
-| Servicios / red / volumen | `app`, `db` / `inventario-red` / `postgres_data` |
-| Puertos | App interno 5000; Compose local `127.0.0.1:5000:5000`; PostgreSQL 5432 sin publicar |
-| Variables | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (`DB_HOST=db`) |
-| Override de Jenkins | `docker-compose.jenkins.yml`: `ports: !override` → `0.0.0.0:5000:5000` dentro de Docker-in-Docker; requiere Docker Compose 2.24.4 o superior |
-| Pipeline | Checkout, Build (`inventario-chill-app:${BUILD_NUMBER}`), Test (pytest en `python:3.12-slim`, `pytest>=8,<10`), Deploy local (proyecto `inventario-chill-jenkins`) |
-| Credenciales de Jenkins (solo IDs) | `inventario-db-host`, `inventario-db-name`, `inventario-db-user`, `inventario-db-password` |
-| Pruebas | `app/tests/test_app.py`: **33 aprobadas** en la ejecución de línea base sobre `main` (evidencia E01) |
-
-### 4.2 Arquitectura conservada
-
-Esta entrega no modificó `app/`, salvo las pruebas, ni `Dockerfile`, `docker-compose.yml`, `docker-compose.jenkins.yml`, `database/init.sql` o `Jenkinsfile`. El comando de la etapa Test de Jenkins (`python -m pytest app/tests/ -v --junitxml=reports/pytest.xml`) sigue funcionando sin cambios con las pruebas nuevas.
-
-```
-             GitHub (repositorio inventario-chill)
-              │ push / pull request          │ checkout scm (manual: Build Now)
-              ▼                              ▼
-   CI remota (GitHub Actions;          Jenkins en el PC de Julián
-   .travis.yml preparado)              http://localhost:8080
-   ─ Python 3.12 + pytest              ─ Build → Test → Deploy local
-   ─ docker build (sin publicar)       ─ docker compose: app + db (PostgreSQL 16)
-   ─ reporte JUnit como artefacto        red inventario-red, volumen postgres_data
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
 ```
 
-Los runners remotos tienen su propio `localhost`: no pueden acceder a `localhost:5000` ni a `localhost:8080` del PC de Julián. Por eso las dos integraciones se complementan sin conectarse entre sí. La CI remota valida cada cambio en la nube y Jenkins mantiene el despliegue local con PostgreSQL real.
+::: {custom-style="TOC Title"}
+Tabla de contenido
+:::
 
-## 5. Pruebas CRUD
+::: {custom-style="TOC 11"}
+Introducción
+:::
 
-### 5.1 Pruebas por operación
+::: {custom-style="TOC 11"}
+Requisitos de la entrega
+:::
 
-| Operación | Ruta | Pruebas principales | Qué verifican |
-|---|---|---|---|
-| Crear | `POST /productos` | `test_registra_producto_y_confirma_al_usuario`, `test_registro_invalido_no_escribe` | La sentencia `INSERT INTO productos (...) VALUES (%s, %s, %s, %s)`, los parámetros ya limpios (`Decimal` para el precio), el mensaje de confirmación y que un dato inválido no llega a la base |
-| Leer | `GET /` | `test_lista_productos_registrados` *(nueva)*, `test_consulta_inventario_vacio`, `test_busqueda_trata_el_texto_como_parametro`, `test_escapa_html_de_productos` | El `SELECT ... FROM productos ... ORDER BY id DESC`, los parámetros `%%` sin búsqueda, que cada fila se muestre con el precio en dos decimales y los enlaces Editar/Eliminar, que la búsqueda vaya como parámetro (no concatenada en el SQL) y que se escape el HTML |
-| Actualizar | `POST /productos/<id>/actualizar` | `test_actualiza_producto` *(reforzada)*, `test_actualizacion_invalida_no_escribe`, `test_formulario_editar_muestra_producto` | El `UPDATE productos SET ... WHERE id = %s RETURNING id`, los parámetros con el id al final, la redirección a `/` y el mensaje «Producto actualizado correctamente.» |
-| Eliminar | `POST /productos/<id>/eliminar` | `test_elimina_producto` *(reforzada)* | El `DELETE FROM productos WHERE id = %s RETURNING id`, el parámetro `(7,)`, la redirección y el mensaje «Producto eliminado correctamente.» |
-| Transversales | — | `test_producto_inexistente_devuelve_404` (3), `test_cambios_sin_token_no_acceden_a_la_base` (3), `test_cambios_con_token_incorrecto_no_acceden_a_la_base` (3, *nueva*), validaciones (16), `/health`, error 503 | 404 cuando el producto no existe, protección CSRF con token ausente o falsificado, límites de los datos y que no se expongan detalles internos |
+::: {custom-style="TOC 21"}
+Alcance según el enunciado
+:::
 
-### 5.2 Cambios realizados
+::: {custom-style="TOC 21"}
+Aclaraciones del docente
+:::
 
-- Se conservaron las 33 pruebas existentes. Ninguna se eliminó ni se debilitó.
-- Se agregaron 4 casos: 1 de lectura con productos y 3 de token CSRF incorrecto (parametrizado). Total: **37**.
-- Se reforzaron las pruebas de crear, actualizar y eliminar para que verifiquen también la **sentencia SQL** y, en actualizar y eliminar, el **mensaje al usuario**.
-- La protección CSRF de la aplicación no se desactivó: las pruebas usan un token válido de sesión de prueba (`token-pruebas`).
-- No se agregó `pytest` a `app/requirements.txt`. Se instala solo en las pruebas, con el mismo rango que usa Jenkins (`pytest>=8,<10`), así que no hizo falta un archivo de dependencias de desarrollo.
+::: {custom-style="TOC 11"}
+Punto de partida del proyecto
+:::
 
-### 5.3 Alcance de los dobles de prueba (mocks)
+::: {custom-style="TOC 11"}
+Pruebas automatizadas
+:::
 
-Las pruebas reemplazan la conexión a PostgreSQL por un `MagicMock`. Comprueban qué responde la aplicación y **qué SQL y qué parámetros envía**, pero **no comprueban la persistencia real en PostgreSQL** (restricciones `CHECK`, tipos `NUMERIC`, transacciones). La comunicación real con la base se comprueba en la etapa Deploy local de Jenkins, mediante el healthcheck de `/health` y la respuesta HTTP 200. No se agregaron pruebas de integración con una base real, porque requerirían un servicio PostgreSQL aislado y una ejecución separada; quedan como mejora opcional (sección 19).
+::: {custom-style="TOC 21"}
+Pruebas CRUD
+:::
 
-### 5.4 Resultados reales
+::: {custom-style="TOC 21"}
+Evidencia de las pruebas
+:::
 
-| Ejecución | Entorno | Resultado | Evidencia |
-|---|---|---|---|
-| Línea base (`main`, `fbb8d3d`) | Windows 11, Python 3.12.10, pytest 9.2.0, entorno virtual aislado | 33 aprobadas, 0 fallidas, 0 omitidas | E01 |
-| Rama `entrega-semanas7-8` | Mismo entorno | **37 aprobadas, 0 fallidas, 0 omitidas** (0,56 s) | E02 |
-| GitHub Actions, push (run 47761085194) | `ubuntu-24.04`, Python 3.12.16, pytest 9.2.0 | **37 aprobadas** (0,83 s); imagen `inventario-chill-app:ci-1` construida; artefacto `reporte-pytest` | E05 |
-| GitHub Actions, pull_request (run 47761260361) | Mismo runner | Check aprobado (36 s) | E04 |
-| Jenkins (PC de Julián) | `python:3.12-slim` | [PENDIENTE: ejecución nueva después del merge] | E09 |
+::: {custom-style="TOC 11"}
+Travis CI
+:::
 
-La ejecución #2 de Jenkins sobre `main` (semana 5) terminó con 33 pruebas aprobadas. Es un **antecedente histórico** y no valida los cambios de esta entrega.
+::: {custom-style="TOC 21"}
+Características
+:::
 
-## 6. Integración de GitHub, Docker y Jenkins
+::: {custom-style="TOC 21"}
+Archivo .travis.yml
+:::
 
-- **GitHub:** aloja el código, el historial y las ramas. Esta entrega se trabajó en la rama `entrega-semanas7-8` y se integra con un Pull Request revisado, sin commits directos a `main`.
-- **Docker:** se conservan los dos contenedores comunicados por la red `inventario-red` y la persistencia en `postgres_data`. La CI remota construye la imagen con el mismo `Dockerfile`, pero no la publica.
-- **Jenkins:** mantiene el pipeline de la semana 5 sin cambios. Clonar el repositorio **no** clona el servidor Jenkins, sus credenciales ni sus contenedores, que siguen en el PC de Julián. Después del merge, Julián debe ejecutar de nuevo el job `inventario-chill-ci` (ver la sección 13.4).
+::: {custom-style="TOC 21"}
+Condiciones actuales y conexión con el repositorio
+:::
 
-## 7. Travis CI y plataforma remota utilizada
+::: {custom-style="TOC 11"}
+GitHub Actions como alternativa a Travis CI
+:::
 
-### 7.1 Configuración preparada (`.travis.yml`)
+::: {custom-style="TOC 21"}
+Archivo ci.yml
+:::
 
-```yaml
+::: {custom-style="TOC 21"}
+Descripción de los pasos
+:::
+
+::: {custom-style="TOC 21"}
+Evidencia de la ejecución
+:::
+
+::: {custom-style="TOC 11"}
+Codeship
+:::
+
+::: {custom-style="TOC 21"}
+Características
+:::
+
+::: {custom-style="TOC 21"}
+Estado actual
+:::
+
+::: {custom-style="TOC 21"}
+Equivalencia con la integración implementada
+:::
+
+::: {custom-style="TOC 11"}
+Integración de las herramientas
+:::
+
+::: {custom-style="TOC 21"}
+Ejecución de Jenkins después de la integración
+:::
+
+::: {custom-style="TOC 11"}
+Historial de cambios
+:::
+
+::: {custom-style="TOC 11"}
+Solución de problemas
+:::
+
+::: {custom-style="TOC 11"}
+Responsabilidades
+:::
+
+::: {custom-style="TOC 11"}
+Opiniones
+:::
+
+::: {custom-style="TOC 11"}
+Sustentación
+:::
+
+::: {custom-style="TOC 11"}
+Conclusiones
+:::
+
+::: {custom-style="TOC 11"}
+Referencias
+:::
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Introducción
+
+La integración continua busca que cada cambio se construya y se pruebe automáticamente, para detectar errores antes de que lleguen a la rama principal. En las entregas anteriores, el repositorio `inventario-chill` incorporó dos piezas de esa práctica: en la Semana 3, una aplicación Flask con CRUD de productos y una base PostgreSQL en dos contenedores Docker comunicados; en la Semana 5, un pipeline de Jenkins con las etapas Checkout, Build, Test y Deploy local.
+
+Jenkins es un servidor que el equipo instala y administra. En este proyecto corre en el equipo de Julian David Ortiz Bedoya. Travis CI, en cambio, es un servicio en la nube que se conecta con GitHub y valida automáticamente cada cambio de una rama y cada pull request, sin que el equipo mantenga un servidor (Oliveros Acosta, s.f.-b). Codeship cumplía un papel similar y, en su modalidad Pro, permitía definir los ambientes de construcción con contenedores (Oliveros Acosta, s.f.-a).
+
+Esta entrega completa la integración del proyecto con esas herramientas. Se reforzaron las pruebas automatizadas, se configuró Travis CI y, como Travis CI exige registrar una tarjeta de crédito, se implementó GitHub Actions, la alternativa gratuita que el docente autorizó en la sesión del 30 de noviembre. También se documenta el estado actual de Codeship y se consolidan el historial de cambios, la solución de problemas, las responsabilidades y las opiniones del grupo.
+
+# Requisitos de la entrega
+
+## Alcance según el enunciado
+
+El enunciado de las Semanas 7 y 8 indica que la plataforma de software debe estar totalmente integrada con contenedores, Jenkins, Travis CI y Codeship, y que el historial de cambios, las sugerencias para la solución de problemas, las responsabilidades y las opiniones deben quedar consolidados en un documento (Politécnico Grancolombiano, s.f.). Este documento cubre:
+
+- Pruebas automatizadas de las cuatro operaciones CRUD.
+- Configuración de Travis CI y de GitHub Actions como alternativa.
+- Situación actual de Codeship y su equivalencia con la integración implementada.
+- Historial de cambios, solución de problemas, responsabilidades y opiniones.
+
+## Aclaraciones del docente
+
+En la sesión sincrónica del 30 de noviembre de 2026, el docente hizo estas precisiones (Reyes Corredor, 2026):
+
+- Si Travis CI cobra por su uso, se puede usar una herramienta similar y gratuita, como GitHub Actions. La idea es no pagar, porque el proyecto se plantea con herramientas libres.
+- La herramienta en la nube no reemplaza a Jenkins. Se debe explicar qué le aporta al proyecto que Jenkins no ofrece.
+- Para Codeship hay que revisar sus características, explicar qué le aporta al proyecto y documentarlo con pantallazos.
+- La sustentación es un video de 5 a 10 minutos en el que participan todos los integrantes. Se puede grabar por partes, pero se entrega unido, y hay que verificar que el docente pueda abrir el enlace.
+
+La autorización para reemplazar Travis CI no menciona a Codeship. Por eso su situación se trata por separado más adelante.
+
+# Punto de partida del proyecto
+
+El trabajo se hizo en la rama `entrega-semanas7-8`, creada desde `main` en el commit `fbb8d3d`, que corresponde a la unión de la entrega de la Semana 5. Antes de hacer cambios se verificó que el repositorio conservara la configuración de las entregas anteriores:
+
+| Elemento | Configuración |
+|---|---|
+| Aplicación | Python 3.12, Flask y psycopg; puerto interno 5000 |
+| Base de datos | PostgreSQL 16, puerto 5432 sin publicar |
+| Docker Compose | Servicios `app` y `db`, red `inventario-red`, volumen `postgres_data` |
+| Publicación local | `127.0.0.1:5000:5000` |
+| Jenkins | Etapas Checkout, Build, Test y Deploy local; credenciales `inventario-db-*` |
+
+Esta entrega no modificó la aplicación, el `Dockerfile`, los archivos de Docker Compose, el script SQL ni el `Jenkinsfile`. Las herramientas nuevas usan los mismos archivos y el mismo comando de pruebas que Jenkins.
+
+# Pruebas automatizadas
+
+## Pruebas CRUD
+
+El archivo `app/tests/test_app.py` ya tenía 33 pruebas. Se conservaron todas y se agregaron 4, para un total de 37. Además, se reforzaron las pruebas de crear, actualizar y eliminar para que verifiquen la sentencia SQL que la aplicación envía a la base de datos y el mensaje que ve el usuario.
+
+| Operación | Ruta | Qué se verifica |
+|---|---|---|
+| Crear | `POST /productos` | La sentencia `INSERT INTO productos`, los datos ya validados y el mensaje «Producto registrado correctamente» |
+| Leer | `GET /` | El `SELECT` ordenado por id, que cada producto se muestre con su precio y sus botones Editar y Eliminar, y que la búsqueda viaje como parámetro |
+| Actualizar | `POST /productos/<id>/actualizar` | La sentencia `UPDATE ... WHERE id = %s`, el id correcto y el mensaje «Producto actualizado correctamente» |
+| Eliminar | `POST /productos/<id>/eliminar` | La sentencia `DELETE ... WHERE id = %s` y el mensaje «Producto eliminado correctamente» |
+
+Las pruebas también comprueban que un formulario sin token de seguridad, o con un token falso, sea rechazado sin tocar la base de datos. La protección CSRF de la aplicación no se desactivó para las pruebas.
+
+Las pruebas reemplazan la conexión a PostgreSQL por un objeto simulado (mock). Así verifican el comportamiento de la aplicación sin depender de una base real, pero no comprueban que los datos queden guardados en PostgreSQL. Esa comunicación real la verifica Jenkins en la etapa Deploy local, cuando la aplicación responde con HTTP 200 conectada a la base de datos.
+
+El comando de pruebas es el mismo que usa la etapa Test de Jenkins:
+
+```
+python -m pytest app/tests/ -v --junitxml=reports/pytest.xml
+```
+
+## Evidencia de las pruebas
+
+**Figura 1**
+
+*Ejecución de las pruebas sobre main antes de los cambios*
+
+![](evidencias/E01-pytest-linea-base-33-aprobadas.png){width=16cm}
+
+*Nota.* Elaboración propia.
+
+**Figura 2**
+
+*Ejecución de las 37 pruebas en la rama entrega-semanas7-8*
+
+![](evidencias/E02-pytest-37-aprobadas.png){width=16cm}
+
+*Nota.* Elaboración propia.
+
+Las pruebas se ejecutaron en Windows 11 con Python 3.12.10 y pytest 9.2.0, en un entorno virtual. Sobre `main` pasaron las 33 pruebas existentes (Figura 1) y, con los cambios, pasaron las 37 sin fallas ni omisiones (Figura 2).
+
+# Travis CI
+
+## Características
+
+Travis CI se integra con GitHub en tres pasos: registrarse con la cuenta de GitHub, seleccionar el repositorio y crear el archivo `.travis.yml` en la raíz. Ese archivo define el lenguaje, la versión y los comandos de cada build. El ciclo de un build se divide principalmente en `install`, para las dependencias, y `script`, para la compilación y las pruebas. Travis CI también valida cada pull request antes de aprobarlo, lo que evita integrar cambios que no compilan o no pasan las pruebas (Oliveros Acosta, s.f.-b).
+
+## Archivo .travis.yml
+
+El archivo `.travis.yml` quedó en la raíz del repositorio. Su contenido (sin los comentarios) es:
+
+```
 os: linux
 dist: noble
 language: python
 python:
   - "3.12"
+
 services:
   - docker
+
 install:
   - python -m pip install --upgrade pip
   - python -m pip install -r app/requirements.txt "pytest>=8,<10"
+
 script:
   - python -m pytest app/tests/ -v --junitxml=reports/pytest.xml
   - docker build -t "inventario-chill-app:travis-${TRAVIS_BUILD_NUMBER}" .
 ```
 
-Decisiones, según la documentación oficial:
+Notas de diseño:
 
-- `dist: noble` (Ubuntu 24.04) es una distribución vigente en Travis, y Python 3.12 tiene paquetes disponibles para ella. La distribución por defecto es `focal` (Travis CI, s.f.-c, s.f.-a).
-- `services: docker` habilita Docker en el build (Travis CI, s.f.-b).
-- En proyectos Python, Travis exige la clave `script` (Travis CI, s.f.-a). Si un comando de `script` falla, el build queda marcado como fallido.
-- No tiene filtro `branches`, así que se validan los push de todas las ramas y los Pull Requests. La lectura del módulo destaca justamente la validación de Pull Requests como característica de Travis (Oliveros Acosta, s.f.-b).
-- No usa `.env`, credenciales de Jenkins ni la base real de Julián.
+- `dist: noble` corresponde a Ubuntu 24.04, una de las distribuciones vigentes de Travis CI, que ofrece Python 3.12 (Travis CI, s.f.-a, s.f.-c).
+- `services: docker` habilita Docker para construir la imagen con el `Dockerfile` del proyecto (Travis CI, s.f.-b).
+- En proyectos Python, Travis CI exige la clave `script` (Travis CI, s.f.-a). Si una prueba o el build fallan, el build queda marcado como fallido.
+- No hay filtro de ramas, así que se validan todas las ramas y los pull requests.
+- No usa el archivo `.env`, las credenciales de Jenkins ni la base de datos real.
 
-### 7.2 Condiciones actuales de Travis CI (documentación oficial)
+## Condiciones actuales y conexión con el repositorio
 
-Según el FAQ de facturación de Travis CI (s.f.-d), el plan de prueba gratuito ofrece **10.000 créditos de build** con fecha de vencimiento, y Travis aplica una **validación de tarjeta de crédito** a cada usuario nuevo, con un cargo temporal que luego se devuelve. Los créditos OSS para repositorios públicos no vienen incluidos en el plan de prueba: se piden a soporte. Estas condiciones son las de la fecha de consulta (6 de diciembre de 2026) y pueden cambiar.
+Según la documentación de facturación de Travis CI, el plan de prueba gratuito ofrece 10 000 créditos de build con fecha de vencimiento, y cada usuario nuevo debe pasar por una validación de tarjeta de crédito (Travis CI, s.f.-d). Por eso el grupo usó GitHub Actions como plataforma en la nube, según la autorización del docente.
 
-En clase, el docente mencionó un cobro de 15 USD una vez agotados los créditos (Reyes Corredor, 2026). Ese valor no se verificó en la documentación oficial y no se presenta como precio vigente.
+[PENDIENTE: el propietario del repositorio entra a https://app.travis-ci.com con «Sign in with GitHub», autoriza el repositorio `inventario-chill` y captura cada pantalla. Si Travis CI pide tarjeta o un pago, no se paga: se captura esa pantalla y se describe aquí lo que mostró.]
 
-### 7.3 Resultado del intento de conexión
+**Figura 3**
 
-[PENDIENTE: completar con lo que realmente ocurra. Instrucciones:
+*Resultado de la conexión de Travis CI con el repositorio*
 
-1. El propietario del repositorio (Julián) entra a https://app.travis-ci.com con «Sign in with GitHub».
-2. Autoriza la GitHub App de Travis CI solo para `JulianCodeLab/inventario-chill`.
-3. Toma una captura de cada pantalla (E06). Si Travis pide tarjeta, elegir un plan o un pago, **no pagar**: capturar esa pantalla y anotar aquí el texto exacto que muestra.
-4. Si Travis permite ejecutar, se dispara un build (push a la rama o «Trigger build») y se capturan el log y el resultado.
+[PENDIENTE: captura]
 
-Un colaborador no puede autorizar la GitHub App de Travis en un repositorio de otra persona: ese paso le corresponde al propietario.]
+*Nota.* Elaboración propia.
 
-**Plataforma que ejecutó realmente el proyecto (al 7 de diciembre de 2026):** **GitHub Actions** (sección 8.3). Travis CI **no se ha ejecutado**: `.travis.yml` es una configuración preparada. Esta línea se actualiza si el intento de la sección 7.3 consigue ejecutarla.
+# GitHub Actions como alternativa a Travis CI
 
-## 8. Uso de GitHub Actions como alternativa
+GitHub Actions ejecuta flujos de trabajo definidos en archivos YAML dentro del mismo repositorio. Para los repositorios públicos, como `inventario-chill`, el uso de los runners estándar alojados por GitHub es gratuito (GitHub, s.f.-b). Cumple la misma función que se esperaba de Travis CI: cada vez que se sube un cambio, o se abre un pull request hacia `main`, instala las dependencias, ejecuta las pruebas y construye la imagen Docker.
 
-### 8.1 Motivo
+## Archivo ci.yml
 
-El docente autorizó usar alternativas gratuitas como GitHub Actions cuando Travis exige pago (sección 3.2). Además, la documentación oficial de GitHub indica que los runners estándar alojados por GitHub son gratuitos en repositorios públicos (GitHub, s.f.-b), e `inventario-chill` es público. El workflow quedó preparado desde el inicio para tener una CI remota funcional, independientemente del resultado con Travis.
+El archivo `.github/workflows/ci.yml` contiene (sin los comentarios):
 
-### 8.2 Configuración (`.github/workflows/ci.yml`)
+```
+name: CI
 
-| Aspecto | Configuración |
+on:
+  push:
+    branches:
+      - main
+      - entrega-semanas7-8
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas-y-build:
+    name: Pruebas pytest y build Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Instalar Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r app/requirements.txt "pytest>=8,<10"
+      - name: Ejecutar pruebas CRUD
+        run: python -m pytest app/tests/ -v --junitxml=reports/pytest.xml
+      - name: Guardar reporte JUnit
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: reporte-pytest
+          path: reports/pytest.xml
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Construir imagen Docker
+        run: docker build -t "inventario-chill-app:ci-${{ github.run_number }}" .
+```
+
+## Descripción de los pasos
+
+| Paso | Función |
 |---|---|
-| Disparadores | `push` a `main` y a `entrega-semanas7-8`; `pull_request` hacia `main`; ejecución manual (`workflow_dispatch`) |
-| Runner | `ubuntu-24.04` (GitHub alojado, Linux) |
-| Permisos | `contents: read` (mínimo para checkout); `persist-credentials: false` |
-| Pasos | `actions/checkout@v7` → `actions/setup-python@v7` (3.12, caché pip) → instalar dependencias → pytest → subir `reports/pytest.xml` con `actions/upload-artifact@v7` **siempre** (`if: always()`) → `docker build` |
-| No hace | No publica imágenes, no despliega, no usa secretos ni `pull_request_target` |
+| Checkout | Descarga el código del commit que disparó la ejecución (GitHub, s.f.-c) |
+| Instalar Python 3.12 | Prepara Python 3.12 y guarda en caché las dependencias de pip (GitHub, s.f.-d) |
+| Instalar dependencias | Instala `app/requirements.txt` y pytest, con el mismo rango de versiones que Jenkins |
+| Ejecutar pruebas CRUD | Corre las 37 pruebas con el mismo comando que la etapa Test de Jenkins |
+| Guardar reporte JUnit | Guarda `reports/pytest.xml` como artefacto, incluso si alguna prueba falla (GitHub, s.f.-e) |
+| Construir imagen Docker | Construye la imagen con el `Dockerfile` del proyecto, sin publicarla |
 
-Las versiones mayores de las acciones se verificaron el 6 de diciembre de 2026 en sus repositorios oficiales: checkout v7.0.1, setup-python v7.1.0 y upload-artifact v7.0.2 (GitHub, s.f.-c, s.f.-d, s.f.-e). La sintaxis de disparadores y permisos se basa en GitHub (s.f.-a).
+Notas de diseño:
 
-### 8.3 Ejecución
+- `permissions: contents: read` deja al flujo solo con permiso de lectura sobre el repositorio (GitHub, s.f.-a).
+- El flujo no usa secretos ni despliega: el despliegue sigue a cargo de Jenkins.
+- Las versiones de las acciones (v7) se verificaron en sus repositorios oficiales el 6 de diciembre de 2026.
 
-| Run | Evento | Resultado |
+## Evidencia de la ejecución
+
+**Figura 4**
+
+*Pull request #2 de la rama entrega-semanas7-8 hacia main*
+
+![](evidencias/E04-pull-request-2.png){width=16cm}
+
+*Nota.* Elaboración propia.
+
+**Figura 5**
+
+*Ejecución exitosa del flujo CI en GitHub Actions*
+
+![](evidencias/E05-github-actions-run-exitoso.png){width=16cm}
+
+*Nota.* Elaboración propia.
+
+El 7 de diciembre de 2026, el push de la rama disparó la ejecución 47761085194, que terminó con *Success* en 31 segundos: Python 3.12.16, las 37 pruebas aprobadas, la imagen `inventario-chill-app:ci-1` construida y el reporte guardado como artefacto (Figura 5). Al abrir el pull request #2 (Figura 4), GitHub ejecutó otra vez el flujo sobre el pull request, también con resultado exitoso. Desde entonces, cada cambio subido a la rama o al pull request vuelve a ejecutarlo automáticamente.
+
+# Codeship
+
+## Características
+
+Codeship es una herramienta de integración y despliegue continuo que se conecta con GitHub, Bitbucket y GitLab. Era una herramienta paga, con funciones gratuitas limitadas, y tenía dos modalidades (Oliveros Acosta, s.f.-a):
+
+- **Codeship Basic:** se configuraba desde la interfaz web, construía en máquinas preconfiguradas y no tenía soporte de Docker.
+- **Codeship Pro:** se configuraba desde archivos del repositorio, permitía definir contenedores para los ambientes y tenía soporte nativo de Docker.
+
+Su tablero mostraba el historial de builds en tres estados (completado, con fallas y en proceso), y cada proyecto se configuraba con comandos de preparación, comandos de prueba y un despliegue automático opcional hacia servicios como Heroku o Amazon S3 (Oliveros Acosta, s.f.-a).
+
+## Estado actual
+
+**Figura 6**
+
+*Aviso oficial de fin de vida de CloudBees CodeShip*
+
+![](evidencias/E07-aviso-fin-de-vida-codeship.png){width=16cm}
+
+*Nota.* Elaboración propia.
+
+CloudBees, la empresa propietaria, publicó que desde enero de 2026 ya no da soporte a CodeShip y recomienda migrar a CloudBees Unify (CloudBees, s.f.) (Figura 6). Las páginas de la documentación técnica de CodeShip que se consultaron el 6 de diciembre de 2026 ya solo muestran ese aviso, y la página de precios no está disponible. Por eso no se pudo verificar en fuentes oficiales actuales la diferencia entre Basic y Pro respecto a Docker: esa característica se toma de la lectura del módulo.
+
+No se creó una cuenta ni se ejecutó un build en Codeship, ni se agregaron archivos de configuración que aparenten una integración que no existe.
+
+## Equivalencia con la integración implementada
+
+| Función de Codeship | Equivalente en el proyecto |
+|---|---|
+| Build automático en cada push, con estado verde o rojo | GitHub Actions en cada push y pull request |
+| Comandos de preparación y de prueba | Pasos de instalación y de pytest del flujo `ci.yml` |
+| Builds con contenedores (Pro) | `docker build` en GitHub Actions y Docker Compose en Jenkins |
+| Historial de builds y registro de errores | Pestaña Actions de GitHub e historial de Jenkins con reporte JUnit |
+| Despliegue después de un build exitoso | Etapa Deploy local de Jenkins |
+
+[PENDIENTE: el grupo consulta al docente cómo acreditar el punto de Codeship, dado que el producto ya no tiene soporte, y registra aquí su respuesta.]
+
+# Integración de las herramientas
+
+Cada herramienta cumple una función distinta dentro del mismo proyecto:
+
+| Herramienta | Aporte al proyecto |
+|---|---|
+| GitHub | Guarda el código y su historial; las ramas y los pull requests permiten revisar los cambios antes de integrarlos |
+| Docker | Ejecuta la aplicación y PostgreSQL en contenedores idénticos en cualquier equipo |
+| Jenkins | Construye, prueba y despliega la aplicación con la base de datos real en el equipo local |
+| Travis CI / GitHub Actions | Valida automáticamente en la nube cada cambio y cada pull request, sin depender de un equipo encendido |
+| Codeship | Cumplía la misma función en la nube; hoy no tiene soporte |
+
+Frente a Jenkins, la herramienta en la nube aporta validación automática en cada cambio, sin servidor propio, y muestra el resultado dentro del pull request antes de unirlo a `main`. Jenkins aporta lo que la nube no puede hacer en este proyecto: desplegar con las credenciales y la base de datos reales. Los servidores de GitHub no pueden acceder al `localhost` del equipo donde corre Jenkins, por eso las dos herramientas se complementan sin conectarse entre sí.
+
+## Ejecución de Jenkins después de la integración
+
+Después de unir el pull request a `main`, el pipeline de Jenkins se ejecuta otra vez para validar los cambios de esta entrega:
+
+1. Abrir `http://localhost:8080` y entrar al job `inventario-chill-ci`.
+2. En Configure, confirmar que la rama es `*/main`.
+3. Pulsar Build Now.
+4. Verificar las cuatro etapas exitosas, el reporte con 37 pruebas aprobadas, la línea `Aplicacion: HTTP 200` en la consola y los servicios `app` y `db` en estado *healthy*.
+
+**Figura 7**
+
+*Ejecución del pipeline con las cuatro etapas exitosas después de la integración*
+
+[PENDIENTE: captura del Stage View]
+
+*Nota.* Elaboración propia.
+
+**Figura 8**
+
+*Resultados de las 37 pruebas en Jenkins*
+
+[PENDIENTE: captura]
+
+*Nota.* Elaboración propia.
+
+**Figura 9**
+
+*Salida de consola de la etapa Deploy local con respuesta HTTP 200*
+
+[PENDIENTE: captura]
+
+*Nota.* Elaboración propia.
+
+**Figura 10**
+
+*Aplicación Inventario Chill en localhost:5000*
+
+[PENDIENTE: captura]
+
+*Nota.* Elaboración propia.
+
+# Historial de cambios
+
+| Fecha | Commit | Cambio |
 |---|---|---|
-| [47761085194](https://github.com/JulianCodeLab/inventario-chill/actions/runs/47761085194) | `push` a `entrega-semanas7-8` (commit `1d35840`), 7 de diciembre de 2026 | ✅ Success en 31 s: Python 3.12.16, **37 aprobadas** en 0,83 s, imagen `inventario-chill-app:ci-1` construida, 1 artefacto (`reporte-pytest`) |
-| [47761260361](https://github.com/JulianCodeLab/inventario-chill/actions/runs/47761260361) | `pull_request` #2 hacia `main` | ✅ Check aprobado en 36 s |
+| 8 nov. 2026 | `f8cd355` | Entrega Semana 3: CRUD con Flask y PostgreSQL en Docker |
+| 24 nov. 2026 | `ba2fd41` | Entrega Semana 5: pipeline de Jenkins y pruebas automatizadas |
+| 24 nov. 2026 | `fbb8d3d` | Unión del pull request #1 (`semana5-jenkins`) a `main` |
+| 6 dic. 2026 | `e58f4a7` | Pruebas CRUD: verificación del SQL, lectura con productos y token incorrecto |
+| 6 dic. 2026 | `e2f96e8` | Configuración de Travis CI y del flujo de GitHub Actions |
+| 6 dic. 2026 | `1d35840` | Documentación de la entrega, guion del video y capturas |
+| 7 dic. 2026 | `3456d13` | Resultados de GitHub Actions y nuevas capturas |
+| [PENDIENTE] | [PENDIENTE] | Unión del pull request #2 a `main` |
 
-Evidencias: captura del resumen del run (E05), log del paso de pruebas (`E05-github-actions-log-pytest.txt`) y el PR con sus checks (E04).
+# Solución de problemas
 
-## 9. Situación de Codeship y consulta pendiente
-
-### 9.1 Requisito original y qué se esperaba
-
-El enunciado pide que la plataforma quede integrada con Codeship (Politécnico Grancolombiano, s.f.). En clase, el docente pidió revisar sus características, explicar qué le aporta al proyecto y documentarlo con pantallazos (Reyes Corredor, 2026).
-
-### 9.2 Características históricas de Codeship
-
-Según la lectura del módulo (Oliveros Acosta, s.f.-a), Codeship era una herramienta paga con funciones gratuitas limitadas, integrada con GitHub, Bitbucket y GitLab. Tenía dos modalidades:
-
-- **Codeship Basic:** se configuraba desde la interfaz web, usaba máquinas preconfiguradas y, según la lectura, «no tiene soporte de Docker».
-- **Codeship Pro:** se configuraba desde archivos del repositorio, definía contenedores para los ambientes y tenía «soporte nativo de Docker».
-
-Otras funciones que describe la lectura: un tablero con el historial de builds en tres estados (completado, con fallas, en proceso), comandos de preparación y de prueba, y despliegue automático hacia servicios como Heroku o Amazon S3.
-
-**Qué no se pudo verificar:** la diferencia entre Basic y Pro respecto a Docker proviene de la lectura del módulo. Las páginas oficiales de documentación de CodeShip que se consultaron el 6 de diciembre de 2026 («Basic vs. Pro» y «VM and infrastructure specifics») muestran ahora solo el aviso de fin de vida, y la página de precios de codeship.com responde con un error 404. Por eso **no se presenta como una condición actual** que «el plan gratuito no soporta Docker»: es una característica histórica documentada en la lectura del curso.
-
-### 9.3 Estado actual (evidencia oficial)
-
-El aviso oficial de CloudBees (s.f.), titulado «CloudBees CodeShip product end-of-life announcement», dice textualmente: «As of January 2026, Cloudbees no longer supports the Cloudbees CodeShip product» («Desde enero de 2026, CloudBees ya no da soporte al producto CloudBees CodeShip»). Recomienda migrar a CloudBees Unify y dirige las preguntas a CloudBees Support. El aviso no tiene fecha de actualización visible.
-
-El aviso habla de **fin del soporte**. No dice expresamente si el servicio sigue aceptando registros o ejecutando builds, y eso no se comprobó.
-
-### 9.4 Qué se comprobó y qué quedó bloqueado
-
-| Aspecto | Estado |
-|---|---|
-| Aviso oficial de fin de vida | Verificado (captura E07) |
-| Documentación técnica actual de Basic/Pro | No disponible: las páginas redirigen al aviso |
-| Crear cuenta, conectar el repositorio o ejecutar un build | **No se intentó** ni se simuló. No hay cuentas, builds ni capturas de Codeship en esta entrega |
-| Archivos de configuración de Codeship | No se agregaron, para no aparentar una integración que no existe |
-
-### 9.5 Equivalencia funcional propuesta
-
-| Función de Codeship (según la lectura) | Equivalente en el proyecto |
-|---|---|
-| Build automático en cada push, con estado verde/rojo | GitHub Actions (y `.travis.yml` preparado): pruebas y build en cada push y PR |
-| Comandos de preparación y de prueba | Pasos de instalación y `pytest` del workflow |
-| Builds basados en contenedores (Pro) | `docker build` con el Dockerfile del proyecto en la CI remota; Docker Compose en Jenkins |
-| Historial de builds y log de errores | Pestaña Actions de GitHub e historial de Jenkins con reporte JUnit |
-| Despliegue después de un build exitoso | Etapa Deploy local de Jenkins (no se despliega a servicios externos) |
-
-### 9.6 Consulta sugerida para el docente
-
-El grupo debe hacer esta consulta. No se envió ningún mensaje en su nombre.
-
-> Profesor Edward, buenas. En la entrega 3 debemos integrar Codeship, pero CloudBees publicó que desde enero de 2026 ya no da soporte a CodeShip y que recomienda migrar a CloudBees Unify (https://docs.cloudbees.com/docs/cloudbees-common/latest/cloudbees-codeship-eol). Su documentación técnica ya no está disponible. En clase usted autorizó reemplazar Travis por GitHub Actions si había cobro, pero no mencionó Codeship. ¿Podemos acreditar el punto de Codeship documentando sus características (según la lectura 8), su estado actual con la evidencia oficial y la equivalencia funcional con nuestra CI en GitHub Actions? ¿O prefiere que usemos otra herramienta en su lugar? Grupo B03 – Inventario Chill.
-
-**Respuesta del docente:** [PENDIENTE].
-
-## 10. Qué aporta cada herramienta al proyecto
-
-| Herramienta | Aporte a Inventario Chill |
-|---|---|
-| GitHub | Control de versiones, ramas y Pull Requests revisables; dispara la CI remota |
-| Docker / Docker Compose | Entornos idénticos para la aplicación y PostgreSQL, red privada, persistencia y despliegue reproducible |
-| Jenkins | Pipeline local completo con credenciales propias y despliegue con base real; lo administra el equipo |
-| Travis CI | CI en la nube sin servidor propio y validación de PRs (Oliveros Acosta, s.f.-b); configuración preparada en `.travis.yml` |
-| GitHub Actions | La misma validación en la nube, integrada en GitHub y gratuita en repositorios públicos (GitHub, s.f.-b); muestra el estado en cada PR y guarda el reporte JUnit |
-| Codeship | Históricamente: CI/CD en la nube con modalidades Basic y Pro (Oliveros Acosta, s.f.-a); hoy sin soporte oficial (CloudBees, s.f.) |
-
-Frente a Jenkins, la CI en la nube (Travis o GitHub Actions) valida cada push y cada PR de forma automática, sin depender de que el PC de Julián esté encendido, y muestra el resultado en el mismo PR antes del merge. Jenkins aporta lo que la nube no puede hacer aquí: desplegar con las credenciales y la base PostgreSQL reales del entorno local.
-
-## 11. Historial de cambios
-
-| Fecha | Commit | Autor | Cambio | Archivos |
-|---|---|---|---|---|
-| 2026-11-08 | `f8cd355` | JulianOrtiz1020 | Entrega semana 3: CRUD con Flask y PostgreSQL en Docker | Aplicación, Dockerfile, Compose, SQL |
-| 2026-11-24 | `ba2fd41` | JulianOrtiz1020 | Entrega semana 5: pipeline Jenkins y pruebas automatizadas | Jenkinsfile, override de Jenkins, pruebas |
-| 2026-11-24 | `fbb8d3d` | Julián David Ortiz | Merge del PR #1 (`semana5-jenkins`) | — |
-| 2026-12-06 | `e58f4a7` | SebastianMax | Pruebas CRUD: SQL, lectura con productos y token CSRF incorrecto | `app/tests/test_app.py`, evidencias E01–E02 |
-| 2026-12-06 | `e2f96e8` | SebastianMax | Configuración de Travis CI y workflow de GitHub Actions | `.travis.yml`, `.github/workflows/ci.yml` |
-| 2026-12-06 | `1d35840` | SebastianMax | Documentación base, guion del video y capturas de evidencia | `docs/` |
-| 2026-12-07 | [ver PR #2] | SebastianMax | Resultados de GitHub Actions y evidencias E04–E05 | `docs/` |
-
-Un commit muestra quién hizo ese cambio, pero no recoge toda la participación de cada integrante. Las responsabilidades completas están en la sección 16.
-
-## 12. Problemas reales y soluciones
-
-| # | Problema | Causa | Solución comprobada |
-|---|---|---|---|
-| 1 | En el equipo del colaborador no había Git, GitHub CLI ni Python (solo el acceso directo de la Microsoft Store) | Equipo sin preparar | Instalación con `winget` de Git, GitHub CLI 2.106.1 y Python 3.12.10 |
-| 2 | `gh auth login` no terminó en los 2 minutos de espera | El código de un solo uso esperaba la autorización en el navegador | Introducir el código en https://github.com/login/device; luego `gh auth status` confirmó la sesión |
-| 3 | `git push` rechazado: «refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope» (E03) | El token de GitHub CLI no tenía el alcance `workflow` | `gh auth refresh -h github.com -s workflow` (el token quedó con `workflow`) y repetir el push: aceptado el 7 de diciembre de 2026 |
-| 4 | Avisos «LF will be replaced by CRLF» al hacer commit | Conversión de fin de línea de Git en Windows; también apareció en la semana 5 | No afecta a Jenkins ni a la CI; los archivos se guardan con LF en el repositorio |
-| 5 | Travis exige validar una tarjeta (según su FAQ) | Política actual de Travis CI | Usar GitHub Actions como alternativa autorizada. [PENDIENTE: evidencia propia, E06] |
-| 6 | Codeship sin soporte desde enero de 2026 | Fin de vida anunciado por CloudBees | Documentación y equivalencia funcional; consulta al docente (sección 9.6) |
-
-## 13. Procedimiento paso a paso
-
-### 13.1 Equipo del colaborador (Windows)
-
-1. Instalar las herramientas:
-   ```powershell
-   winget install --id Git.Git -e
-   winget install --id GitHub.cli -e
-   winget install --id Python.Python.3.12 -e
-   ```
-2. Iniciar sesión con la propia cuenta: `gh auth login --web --git-protocol https`. Agregar el alcance para workflows: `gh auth refresh -h github.com -s workflow`. Configurar Git con `gh auth setup-git`.
-3. Clonar fuera de OneDrive y crear la rama:
-   ```powershell
-   git clone https://github.com/JulianCodeLab/inventario-chill.git
-   cd inventario-chill
-   git switch -c entrega-semanas7-8 origin/main
-   ```
-4. Ejecutar las pruebas en un entorno aislado:
-   ```powershell
-   py -3.12 -m venv .venv
-   .\.venv\Scripts\python -m pip install -r app/requirements.txt "pytest>=8,<10"
-   .\.venv\Scripts\python -m pytest app/tests/ -v --junitxml=reports/pytest.xml
-   ```
-   `.venv/` y `reports/` están en `.gitignore`.
-5. Hacer commit, ejecutar `git push -u origin entrega-semanas7-8` y abrir el Pull Request hacia `main`.
-
-### 13.2 Runner remoto (GitHub Actions)
-
-1. Con cada push a la rama o a `main`, y con cada PR hacia `main`, GitHub ejecuta `.github/workflows/ci.yml` en `ubuntu-24.04`.
-2. Para verlo: pestaña **Actions** del repositorio → workflow **CI** → abrir el run → job «Pruebas pytest y build Docker».
-3. El reporte `reporte-pytest` se descarga en la sección **Artifacts** del run.
-
-### 13.3 Travis CI (si el propietario lo activa)
-
-Seguir las instrucciones de la sección 7.3. El archivo `.travis.yml` ya está en la raíz del repositorio.
-
-### 13.4 PC de Julián (Jenkins), después del merge
-
-1. Revisar y aprobar el PR en GitHub y hacer el merge a `main`.
-2. Abrir http://localhost:8080 → job `inventario-chill-ci` → **Configure** y confirmar que la rama es `*/main`.
-3. Pulsar **Build Now**. Comprobar que el checkout use el commit del merge (en la consola aparece «Checking out Revision ...»).
-4. Verificar las cuatro etapas en verde (Checkout, Build, Test, Deploy local), el reporte de pruebas (37 aprobadas), que en la consola aparezca `Aplicacion: HTTP 200` y que la salida de `docker compose ps` muestre `app` y `db` en estado `healthy`.
-5. Abrir la aplicación en el navegador del PC de Julián en http://localhost:5000.
-6. **No** usar `docker compose down -v` ni `docker system prune`: borrarían el volumen con los datos.
-
-## 14. Evidencias
-
-Las evidencias de las semanas 3 y 5 son antecedentes históricos y conservan su numeración en sus propios documentos (por ejemplo, Figuras 1 a 34 de la entrega de la semana 5). Las evidencias de esta entrega usan el prefijo **E** y están en `docs/evidencias/`.
-
-| N.º | Evidencia | Acción realizada | Propósito | Resultado | Requisito demostrado | Estado |
-|---|---|---|---|---|---|---|
-| E01 | `E01-pytest-linea-base-33-aprobadas.png` y `E01-pytest-linea-base-main.txt` (salida completa) | pytest sobre `main` antes de cualquier cambio | Tener una línea base real | 33 aprobadas | Pruebas existentes | ✅ Obtenida |
-| E02 | `E02-pytest-37-aprobadas.png` y `E02-pytest-rama-entrega.txt` (salida completa) | pytest sobre la rama con las pruebas reforzadas | Validar los cambios en local | 37 aprobadas | Pruebas CRUD | ✅ Obtenida |
-| E03 | `E03-push-rechazado-sin-scope-workflow.txt` | Primer `git push` de la rama | Registrar un problema real | Rechazado por falta del alcance `workflow` | Solución de problemas | ✅ Obtenida |
-| E04 | `E04-pull-request-2.png` | Crear el PR #2 de `entrega-semanas7-8` hacia `main` | Mostrar la integración revisable | PR abierto, 3 commits, 2 checks | GitHub / historial | ✅ Obtenida |
-| E05 | `E05-github-actions-run-exitoso.png` y `E05-github-actions-log-pytest.txt` | El push dispara el workflow CI | Demostrar una CI remota ejecutada | Success en 31 s; 37 aprobadas; 1 artefacto | CI remota (alternativa a Travis) | ✅ Obtenida |
-| E06 | [Captura: pantallas de Travis CI] | El propietario intenta conectar Travis | Documentar el resultado real con Travis | [PENDIENTE] | Travis CI | ⏳ Pendiente (Julián) |
-| E07 | `E07-aviso-fin-de-vida-codeship.png` | Abrir el aviso oficial de CloudBees (6 de diciembre de 2026) | Respaldar el estado de Codeship | Se ven la URL oficial y el texto completo del aviso | Codeship | ✅ Obtenida |
-| E08 | [Captura: configuración del job en Jenkins con `*/main`] | Revisar el job después del merge | Confirmar la rama | [PENDIENTE] | Jenkins | ⏳ Pendiente (Julián) |
-| E09 | [Captura: Stage View con 4 etapas + resultados de tests] | Build Now después del merge | Validar en Jenkins los cambios nuevos | [PENDIENTE] | Jenkins + pruebas | ⏳ Pendiente (Julián) |
-| E10 | [Captura: consola con `Aplicacion: HTTP 200` y `docker compose ps`] | Etapa Deploy local | Salud de los contenedores y respuesta HTTP | [PENDIENTE] | Contenedores | ⏳ Pendiente (Julián) |
-| E11 | [Captura: aplicación en localhost:5000] | Abrir el navegador en el PC de Julián | Mostrar la aplicación funcionando | [PENDIENTE] | Resultado final | ⏳ Pendiente (Julián) |
-
-Reglas para las capturas: que sean legibles, que no muestren secretos (contraseñas, tokens, valores de `.env` o de las credenciales de Jenkins) y que en el documento final cada una lleve número de figura, título en cursiva y la nota «Elaboración propia».
-
-## 15. Matriz de requisitos
-
-| Requisito | Implementación | Evidencia | Estado |
-|---|---|---|---|
-| Integración con contenedores | Dockerfile y Compose conservados; `docker build` en la CI | E05, E10 | ✅ Build verificado en GitHub Actions · ⏳ Despliegue en Jenkins pendiente |
-| Jenkins | Pipeline de la semana 5 sin cambios, compatible con las 37 pruebas | E08–E10 | ⏳ Ejecución nueva pendiente (Julián) |
-| Travis CI | `.travis.yml` preparado | E06 | 🟡 Preparado, no ejecutado |
-| Alternativa a Travis | `.github/workflows/ci.yml` | E04, E05 | ✅ Ejecutado en remoto (push y PR) |
-| Codeship | Documentación, estado oficial y equivalencia funcional | E07 | 🔴 Bloqueado (fin de vida) · consulta pendiente |
-| Pruebas CRUD | 37 pruebas (crear, leer, actualizar, eliminar) | E02 | ✅ Verificado en local |
-| Historial de cambios | Sección 11 | `git log`, PR | ✅ |
-| Solución de problemas | Sección 12 | E03 | ✅ |
-| Responsabilidades | Sección 16 | — | ⏳ Pendiente (grupo) |
-| Opiniones | Sección 17 | — | ⏳ Pendiente (grupo) |
-| Video único (5–10 min) | `docs/guion-sustentacion.md` | Sección 18 | ⏳ Pendiente (grupo) |
-
-## 16. Responsabilidades por integrante
-
-[PENDIENTE: cada integrante completa su fila con su participación real. No se deben inferir responsabilidades solo a partir de los commits].
-
-| Integrante | Rol | Responsabilidades y aportes en las semanas 3, 5 y 7–8 |
+| Problema | Causa | Solución |
 |---|---|---|
-| Yenny Patricia Arias Siso | [PENDIENTE] | [PENDIENTE] |
-| Jhoan Camacho Olarte | [PENDIENTE] | [PENDIENTE] |
-| Sebastian Serrano Almanza | [PENDIENTE] | [PENDIENTE] |
-| Julian David Ortiz Bedoya | [PENDIENTE] | [PENDIENTE] |
-| Jhonatan David Lopez Bermudez | [PENDIENTE] | [PENDIENTE] |
+| El push de la rama fue rechazado con el mensaje *refusing to allow an OAuth App to create or update workflow without workflow scope* | La sesión de GitHub CLI no tenía el permiso `workflow`, necesario para subir archivos a `.github/workflows/` | Ampliar el permiso con `gh auth refresh -h github.com -s workflow` y repetir el push |
+| `gh auth login` no terminaba | El código de un solo uso esperaba la autorización en el navegador | Ingresar el código en `https://github.com/login/device` |
+| Avisos *LF will be replaced by CRLF* al hacer commit | Conversión de fin de línea de Git en Windows; ya había aparecido en la Semana 5 | No afecta al pipeline ni a GitHub Actions |
+| Travis CI exige validar una tarjeta de crédito | Política actual de Travis CI | Usar GitHub Actions, autorizado por el docente |
+| Codeship no tiene soporte | Fin de vida anunciado por CloudBees en enero de 2026 | Documentar sus características y la equivalencia, y consultar al docente |
+| [PENDIENTE: otros problemas que haya tenido el grupo] | | |
 
-## 17. Opiniones y aprendizajes individuales
+# Responsabilidades
 
-[PENDIENTE: cada integrante escribe su opinión con sus propias palabras].
+| Integrante | Responsabilidades en el proyecto |
+|---|---|
+| Yenny Patricia Arias Siso | [PENDIENTE] |
+| Jhoan Camacho Olarte | [PENDIENTE] |
+| Sebastian Serrano Almanza | [PENDIENTE] |
+| Julian David Ortiz Bedoya | [PENDIENTE] |
+| Jhonatan David Lopez Bermudez | [PENDIENTE] |
 
-### 17.1 Yenny Patricia Arias Siso
+# Opiniones
 
-- Opinión sobre el proyecto: [PENDIENTE]
-- Aprendizaje principal: [PENDIENTE]
+**Yenny Patricia Arias Siso:** [PENDIENTE]
 
-### 17.2 Jhoan Camacho Olarte
+**Jhoan Camacho Olarte:** [PENDIENTE]
 
-- Opinión sobre el proyecto: [PENDIENTE]
-- Aprendizaje principal: [PENDIENTE]
+**Sebastian Serrano Almanza:** [PENDIENTE]
 
-### 17.3 Sebastian Serrano Almanza
+**Julian David Ortiz Bedoya:** [PENDIENTE]
 
-- Opinión sobre el proyecto: [PENDIENTE]
-- Aprendizaje principal: [PENDIENTE]
+**Jhonatan David Lopez Bermudez:** [PENDIENTE]
 
-### 17.4 Julian David Ortiz Bedoya
+# Sustentación
 
-- Opinión sobre el proyecto: [PENDIENTE]
-- Aprendizaje principal: [PENDIENTE]
+El video de sustentación reúne la participación de todos los integrantes en un solo archivo.
 
-### 17.5 Jhonatan David Lopez Bermudez
+Enlace: [PENDIENTE]
 
-- Opinión sobre el proyecto: [PENDIENTE]
-- Aprendizaje principal: [PENDIENTE]
+# Conclusiones
 
-## 18. Video de sustentación
+El proyecto `inventario-chill` quedó con dos niveles de integración continua que se complementan. En la nube, GitHub Actions valida automáticamente cada cambio y cada pull request: ejecuta las 37 pruebas y construye la imagen Docker, y su primera ejecución terminó con éxito en 31 segundos. En el equipo local, Jenkins conserva la construcción, las pruebas y el despliegue con la base de datos PostgreSQL real.
 
-- Enlace: [PENDIENTE]
-- Duración: [PENDIENTE] (orientativa: 5 a 10 minutos)
-- Antes de entregar, verificar que el enlace se abra en una ventana de incógnito o con una cuenta distinta. El docente advirtió que muchas veces no tiene acceso a los videos subidos a Drive.
-- El guion está en `docs/guion-sustentacion.md`.
+Las pruebas pasaron de 33 a 37 y ahora verifican, en cada operación CRUD, la sentencia SQL y los datos que la aplicación envía a la base. Su alcance tiene un límite: usan una base simulada, así que la persistencia real la comprueba el despliegue de Jenkins.
 
-## 19. Limitaciones y tareas pendientes
+Travis CI quedó configurado en el repositorio, pero hoy exige validar una tarjeta de crédito. Codeship ya no tiene soporte de su fabricante. En ambos casos, el grupo documentó sus características y cubrió su función con GitHub Actions, la alternativa gratuita autorizada por el docente.
 
-- Las pruebas usan mocks: no validan la persistencia real en PostgreSQL. Como mejora opcional, se podría agregar una prueba de integración con un servicio PostgreSQL aislado en la CI, separada del comando de Jenkins.
-- Travis CI: falta que el propietario intente conectarlo y documente el resultado real (E06).
-- Codeship: falta la respuesta del docente a la consulta de la sección 9.6.
-- Jenkins: falta una ejecución nueva sobre `main` después del merge (E08–E11).
-- Docker no estaba instalado en el equipo del colaborador. La construcción de la imagen se verifica en la CI remota y en Jenkins.
-- Falta completar las responsabilidades, las opiniones, el enlace del video, la fecha de entrega y el formato final APA.
+[PENDIENTE: conclusión del grupo sobre el trabajo en equipo y lo aprendido.]
 
-## 20. Indicaciones para exportar a Word/PDF con normas APA 7
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
 
-1. Abrir el archivo en Word (o convertirlo con `pandoc docs/entrega-semanas7-8.md -o entrega.docx`) y revisarlo visualmente. Este Markdown **no** fue revisado con formato final.
-2. Márgenes de 2,54 cm, tamaño carta; número de página arriba a la derecha.
-3. Letra Times New Roman 12, Calibri 11 o Arial 11; interlineado doble; sangría de 1,27 cm en la primera línea de cada párrafo.
-4. Títulos con los estilos «Título 1» a «Título 3»: nivel 1 centrado y en negrita; nivel 2 alineado a la izquierda y en negrita; nivel 3 alineado a la izquierda, en negrita y cursiva.
-5. Portada de estudiante: título, integrantes, institución, módulo, docente y fecha.
-6. Insertar la tabla de contenido automática de Word (Referencias → Tabla de contenido) para que se actualice con los números de página.
-7. Tablas y figuras: número en negrita (*Tabla 1*, *Figura 1*), título en cursiva en la línea siguiente y nota «Elaboración propia» debajo de cada captura.
-8. Referencias: en una página nueva, en orden alfabético, con **sangría francesa de 1,27 cm** e interlineado doble.
-9. Quitar los marcadores [PENDIENTE] antes de entregar y revisar el documento final completo.
+# Referencias
 
-## 21. Referencias
+::: {custom-style="Bibliography"}
+CloudBees. (s.f.). *CloudBees CodeShip product end-of-life announcement*. https://docs.cloudbees.com/docs/cloudbees-common/latest/cloudbees-codeship-eol
 
-CloudBees. (s.f.). *CloudBees CodeShip product end-of-life announcement*. Recuperado el 6 de diciembre de 2026, de https://docs.cloudbees.com/docs/cloudbees-common/latest/cloudbees-codeship-eol
+GitHub. (s.f.-a). *Workflow syntax for GitHub Actions*. https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 
-GitHub. (s.f.-a). *Workflow syntax for GitHub Actions*. GitHub Docs. https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+GitHub. (s.f.-b). *GitHub Actions billing*. https://docs.github.com/en/billing/concepts/product-billing/github-actions
 
-GitHub. (s.f.-b). *GitHub Actions billing*. GitHub Docs. Recuperado el 6 de diciembre de 2026, de https://docs.github.com/en/billing/concepts/product-billing/github-actions
+GitHub. (s.f.-c). *actions/checkout* \[Repositorio de software\]. https://github.com/actions/checkout
 
-GitHub. (s.f.-c). *actions/checkout* [Repositorio de software]. https://github.com/actions/checkout
+GitHub. (s.f.-d). *actions/setup-python* \[Repositorio de software\]. https://github.com/actions/setup-python
 
-GitHub. (s.f.-d). *actions/setup-python* [Repositorio de software]. https://github.com/actions/setup-python
+GitHub. (s.f.-e). *actions/upload-artifact* \[Repositorio de software\]. https://github.com/actions/upload-artifact
 
-GitHub. (s.f.-e). *actions/upload-artifact* [Repositorio de software]. https://github.com/actions/upload-artifact
+Oliveros Acosta, E. E. (s.f.-a). *Codeship, deployment pipelines y browser testing* \[Lectura fundamental, Unidad 4, Escenario 8\]. Politécnico Grancolombiano.
 
-*Integración de Travis CI con GitHub* [Material de apoyo del aula virtual]. (s.f.). Módulo Énfasis Profesional I (Integración Continua), Politécnico Grancolombiano.
+Oliveros Acosta, E. E. (s.f.-b). *Travis-CI, branch build flow y pull request build flow* \[Lectura fundamental, Unidad 4, Escenario 7\]. Politécnico Grancolombiano.
 
-Jenkins. (s.f.). *Using a Jenkinsfile*. https://www.jenkins.io/doc/book/pipeline/jenkinsfile/
+Politécnico Grancolombiano. (s.f.). *Proyecto grupal: actividad evaluativa, módulo Énfasis Profesional I (Integración Continua)* \[Enunciado de la entrega\].
 
-Oliveros Acosta, E. E. (s.f.-a). *Codeship, deployment pipelines y browser testing* [Lectura fundamental, Unidad 4, Escenario 8]. Politécnico Grancolombiano.
-
-Oliveros Acosta, E. E. (s.f.-b). *Travis-CI, branch build flow y pull request build flow* [Lectura fundamental, Unidad 4, Escenario 7]. Politécnico Grancolombiano.
-
-Politécnico Grancolombiano. (s.f.). *Proyecto grupal: Proyecto de software basado en herramientas de integración continua* [Enunciado de la entrega, módulo Énfasis Profesional I (Integración Continua)].
-
-Reyes Corredor, E. (2026, 30 de noviembre). *Segundo bloque – Proyecto – Virtual, Integración Continua [Grupo B03]* [Transcripción de la sesión sincrónica]. Politécnico Grancolombiano.
+Reyes Corredor, E. (2026, 30 de noviembre). *Segundo bloque, proyecto virtual de Integración Continua, grupo B03* \[Grabación y transcripción de sesión sincrónica\]. Politécnico Grancolombiano.
 
 Travis CI. (s.f.-a). *Build a Python project*. https://docs.travis-ci.com/user/languages/python/
 
@@ -523,4 +584,5 @@ Travis CI. (s.f.-b). *Use Docker in builds*. https://docs.travis-ci.com/user/doc
 
 Travis CI. (s.f.-c). *Build environment overview*. https://docs.travis-ci.com/user/reference/overview/
 
-Travis CI. (s.f.-d). *Billing FAQ*. Recuperado el 6 de diciembre de 2026, de https://docs.travis-ci.com/user/billing-faq/
+Travis CI. (s.f.-d). *Billing FAQ*. https://docs.travis-ci.com/user/billing-faq/
+:::
