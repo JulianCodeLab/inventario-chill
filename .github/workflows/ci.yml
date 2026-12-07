@@ -1,0 +1,63 @@
+# GitHub Actions para Inventario Chill.
+# Alternativa a Travis CI autorizada por el docente cuando Travis exige pago.
+# Ejecuta las mismas pruebas que la etapa Test de Jenkins y construye la imagen
+# con el Dockerfile de la raíz. No publica imágenes ni despliega: el despliegue
+# local sigue a cargo de Jenkins. No usa secretos ni la base de datos real.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - entrega-semanas7-8
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas-y-build:
+    name: Pruebas pytest y build Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Instalar dependencias
+        # pytest se instala solo para las pruebas, con el mismo rango que Jenkins.
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r app/requirements.txt "pytest>=8,<10"
+
+      - name: Ejecutar pruebas CRUD
+        run: python -m pytest app/tests/ -v --junitxml=reports/pytest.xml
+
+      - name: Guardar reporte JUnit
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: reporte-pytest
+          path: reports/pytest.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Construir imagen Docker
+        run: docker build -t "inventario-chill-app:ci-${{ github.run_number }}" .
