@@ -1,7 +1,10 @@
 """Pruebas de validación y rutas Flask, sin depender de una base de datos externa.
 
-Las conexiones se sustituyen por dobles de prueba. El despliegue comprueba
-por separado la comunicación real con PostgreSQL mediante /health y HTTP.
+Las conexiones se sustituyen por dobles de prueba (MagicMock). Estas pruebas
+verifican las respuestas HTTP, las sentencias SQL y los parámetros que la
+aplicación envía a la base, pero no comprueban la persistencia real en
+PostgreSQL. El despliegue comprueba por separado la comunicación real con
+PostgreSQL mediante /health y HTTP.
 """
 
 import importlib.util
@@ -84,6 +87,29 @@ def test_consulta_inventario_vacio(cliente, base_simulada):
     assert "Aún no hay productos" in respuesta.get_data(as_text=True)
 
 
+def test_lista_productos_registrados(cliente, base_simulada):
+    """Leer (GET /): consulta la tabla productos y muestra cada fila con sus acciones."""
+    conexion, fabrica = base_simulada
+    conexion.execute.return_value.fetchall.return_value = [
+        {"id": 2, "nombre": "Lapicero", "descripcion": "Tinta negra",
+         "cantidad": 40, "precio": Decimal("1500")},
+        {"id": 1, "nombre": "Cuaderno", "descripcion": "Universitario",
+         "cantidad": 10, "precio": Decimal("5000.5")},
+    ]
+    respuesta = cliente.get("/")
+    html = respuesta.get_data(as_text=True)
+    assert respuesta.status_code == 200
+    fabrica.assert_called_once()
+    sql, parametros = conexion.execute.call_args.args
+    assert sql.startswith("SELECT id, nombre, descripcion, cantidad, precio FROM productos")
+    assert "ORDER BY id DESC" in sql
+    assert parametros == ("%%", "%%")
+    for texto in ("Lapicero", "Tinta negra", "40", "1500.00", "Cuaderno", "5000.50"):
+        assert texto in html
+    assert "/productos/2/editar" in html and "/productos/2/eliminar" in html
+    assert "Aún no hay productos" not in html
+
+
 def test_busqueda_trata_el_texto_como_parametro(cliente, base_simulada):
     conexion, _ = base_simulada
     consulta = "O'Reilly"
@@ -109,15 +135,25 @@ def test_registra_producto_y_confirma_al_usuario(cliente, base_simulada, datos):
     respuesta = cliente.post("/productos", data=datos, follow_redirects=True)
     assert respuesta.status_code == 200
     assert "Producto registrado correctamente" in respuesta.get_data(as_text=True)
-    assert conexion.execute.call_args_list[0].args[1] == (
-        "Cuaderno", "Universitario", 10, Decimal("5000.00")
+    sql, parametros = conexion.execute.call_args_list[0].args
+    assert sql == (
+        "INSERT INTO productos (nombre, descripcion, cantidad, precio) VALUES (%s, %s, %s, %s)"
     )
+    assert parametros == ("Cuaderno", "Universitario", 10, Decimal("5000.00"))
 
 
 @pytest.mark.parametrize("ruta", ["/productos", "/productos/1/actualizar", "/productos/1/eliminar"])
 def test_cambios_sin_token_no_acceden_a_la_base(cliente, base_simulada, datos, ruta):
     _, fabrica = base_simulada
     datos.pop("csrf_token")
+    assert cliente.post(ruta, data=datos).status_code == 400
+    fabrica.assert_not_called()
+
+
+@pytest.mark.parametrize("ruta", ["/productos", "/productos/1/actualizar", "/productos/1/eliminar"])
+def test_cambios_con_token_incorrecto_no_acceden_a_la_base(cliente, base_simulada, datos, ruta):
+    _, fabrica = base_simulada
+    datos["csrf_token"] = "token-falsificado"
     assert cliente.post(ruta, data=datos).status_code == 400
     fabrica.assert_not_called()
 
@@ -147,9 +183,12 @@ def test_actualiza_producto(cliente, base_simulada, datos):
     respuesta = cliente.post("/productos/7/actualizar", data=datos)
     assert respuesta.status_code == 302
     assert respuesta.headers["Location"] == "/"
-    assert conexion.execute.call_args.args[1] == (
-        "Cuaderno", "Universitario", 15, Decimal("5000.00"), 7
-    )
+    sql, parametros = conexion.execute.call_args.args
+    assert sql.startswith("UPDATE productos SET nombre = %s, descripcion = %s, cantidad = %s, precio = %s")
+    assert sql.endswith("WHERE id = %s RETURNING id")
+    assert parametros == ("Cuaderno", "Universitario", 15, Decimal("5000.00"), 7)
+    with cliente.session_transaction() as sesion:
+        assert ("exito", "Producto actualizado correctamente.") in sesion["_flashes"]
 
 
 def test_actualizacion_invalida_no_escribe(cliente, base_simulada, datos):
@@ -165,7 +204,11 @@ def test_elimina_producto(cliente, base_simulada):
     respuesta = cliente.post("/productos/7/eliminar", data={"csrf_token": "token-pruebas"})
     assert respuesta.status_code == 302
     assert respuesta.headers["Location"] == "/"
-    assert conexion.execute.call_args.args[1] == (7,)
+    sql, parametros = conexion.execute.call_args.args
+    assert sql == "DELETE FROM productos WHERE id = %s RETURNING id"
+    assert parametros == (7,)
+    with cliente.session_transaction() as sesion:
+        assert ("exito", "Producto eliminado correctamente.") in sesion["_flashes"]
 
 
 @pytest.mark.parametrize("ruta,metodo", [
