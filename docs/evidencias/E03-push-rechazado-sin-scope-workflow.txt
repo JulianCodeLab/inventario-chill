@@ -1,0 +1,11 @@
+Comando: git push -u origin entrega-semanas7-8
+Equipo: Windows 11, Git 2.56.1, GitHub CLI 2.106.1 (sesión iniciada con gh auth login --web).
+Alcances del token antes del ajuste: gist, read:org, repo.
+
+Salida real:
+To https://github.com/JulianCodeLab/inventario-chill.git
+ ! [remote rejected] entrega-semanas7-8 -> entrega-semanas7-8 (refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)
+error: failed to push some refs to 'https://github.com/JulianCodeLab/inventario-chill.git'
+
+Causa: GitHub exige el alcance "workflow" para crear o modificar archivos en .github/workflows/.
+Solución: gh auth refresh -h github.com -s workflow y repetir el push.

@@ -1,0 +1,30 @@
+# Travis CI para Inventario Chill (configuración preparada).
+# Ejecuta las mismas pruebas que la etapa Test de Jenkins y construye la imagen
+# con el Dockerfile de la raíz. No usa .env, credenciales de Jenkins ni la base
+# real: las pruebas sustituyen PostgreSQL por dobles de prueba.
+# Referencias: https://docs.travis-ci.com/user/languages/python/
+#              https://docs.travis-ci.com/user/docker/
+#              https://docs.travis-ci.com/user/reference/overview/
+#
+# Sin filtro "branches": Travis valida los push de todas las ramas y los
+# Pull Requests, incluida la rama de trabajo entrega-semanas7-8.
+
+os: linux
+dist: noble
+language: python
+python:
+  - "3.12"
+
+services:
+  - docker
+
+install:
+  - python -m pip install --upgrade pip
+  # pytest es solo de pruebas: se instala aquí, igual que en el Jenkinsfile,
+  # y no se agrega a app/requirements.txt (dependencias de producción).
+  - python -m pip install -r app/requirements.txt "pytest>=8,<10"
+
+script:
+  # Cualquier comando de script que falle marca el build como fallido.
+  - python -m pytest app/tests/ -v --junitxml=reports/pytest.xml
+  - docker build -t "inventario-chill-app:travis-${TRAVIS_BUILD_NUMBER}" .

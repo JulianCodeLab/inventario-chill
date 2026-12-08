@@ -1,0 +1,45 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- <entorno-virtual>\python.exe
+rootdir: <repositorio>
+collecting ... collected 37 items
+
+app/tests/test_app.py::test_validacion_limpia_espacios_y_conserva_decimal PASSED [  2%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[nombre-] PASSED      [  5%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[nombre-   ] PASSED   [  8%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[nombre-valor2] PASSED [ 10%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[descripcion-valor3] PASSED [ 13%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad--1] PASSED  [ 16%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad-1.5] PASSED [ 18%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad-texto] PASSED [ 21%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad-2147483648] PASSED [ 24%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio--1] PASSED    [ 27%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-texto] PASSED [ 29%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-NaN] PASSED   [ 32%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-Infinity] PASSED [ 35%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-10000000000] PASSED [ 37%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-1.001] PASSED [ 40%]
+app/tests/test_app.py::test_acepta_cantidad_y_precio_cero PASSED         [ 43%]
+app/tests/test_app.py::test_consulta_inventario_vacio PASSED             [ 45%]
+app/tests/test_app.py::test_lista_productos_registrados PASSED           [ 48%]
+app/tests/test_app.py::test_busqueda_trata_el_texto_como_parametro PASSED [ 51%]
+app/tests/test_app.py::test_escapa_html_de_productos PASSED              [ 54%]
+app/tests/test_app.py::test_registra_producto_y_confirma_al_usuario PASSED [ 56%]
+app/tests/test_app.py::test_cambios_sin_token_no_acceden_a_la_base[/productos] PASSED [ 59%]
+app/tests/test_app.py::test_cambios_sin_token_no_acceden_a_la_base[/productos/1/actualizar] PASSED [ 62%]
+app/tests/test_app.py::test_cambios_sin_token_no_acceden_a_la_base[/productos/1/eliminar] PASSED [ 64%]
+app/tests/test_app.py::test_cambios_con_token_incorrecto_no_acceden_a_la_base[/productos] PASSED [ 67%]
+app/tests/test_app.py::test_cambios_con_token_incorrecto_no_acceden_a_la_base[/productos/1/actualizar] PASSED [ 70%]
+app/tests/test_app.py::test_cambios_con_token_incorrecto_no_acceden_a_la_base[/productos/1/eliminar] PASSED [ 72%]
+app/tests/test_app.py::test_registro_invalido_no_escribe PASSED          [ 75%]
+app/tests/test_app.py::test_formulario_editar_muestra_producto PASSED    [ 78%]
+app/tests/test_app.py::test_actualiza_producto PASSED                    [ 81%]
+app/tests/test_app.py::test_actualizacion_invalida_no_escribe PASSED     [ 83%]
+app/tests/test_app.py::test_elimina_producto PASSED                      [ 86%]
+app/tests/test_app.py::test_producto_inexistente_devuelve_404[/productos/999/editar-get] PASSED [ 89%]
+app/tests/test_app.py::test_producto_inexistente_devuelve_404[/productos/999/actualizar-post] PASSED [ 91%]
+app/tests/test_app.py::test_producto_inexistente_devuelve_404[/productos/999/eliminar-post] PASSED [ 94%]
+app/tests/test_app.py::test_health_consulta_base PASSED                  [ 97%]
+app/tests/test_app.py::test_error_postgresql_no_expone_detalles PASSED   [100%]
+
+- generated xml file: <repositorio>\reports\pytest.xml -
+============================= 37 passed in 0.56s ==============================
