@@ -288,13 +288,15 @@ Notas de diseño:
 
 Según la documentación de facturación de Travis CI, el plan de prueba gratuito ofrece 10 000 créditos de build con fecha de vencimiento, y cada usuario nuevo debe pasar por una validación de tarjeta de crédito (Travis CI, s.f.-d). Por eso el grupo usó GitHub Actions como plataforma en la nube, según la autorización del docente.
 
-[PENDIENTE: el propietario del repositorio entra a https://app.travis-ci.com con «Sign in with GitHub», autoriza el repositorio `inventario-chill` y captura cada pantalla. Si Travis CI pide tarjeta o un pago, no se paga: se captura esa pantalla y se describe aquí lo que mostró.]
+El 8 de diciembre de 2026, Sebastian Serrano Almanza ingresó a `https://app.travis-ci.com` con la opción *Sign in with GitHub* y autorizó a Travis CI con su cuenta. Lo primero que mostró Travis CI fue la página de activación de la cuenta (*Enable access to CI/CD world*), que pide nombre, apellido y los datos de una tarjeta de crédito, y advierte que sin esa verificación no se puede usar toda la funcionalidad del servicio (Figura 3). No se registró ninguna tarjeta: se omitió ese paso.
+
+Después de omitirlo, el panel mostró el aviso *Please select a plan in order to use Travis CI* y la lista de repositorios de la cuenta, en la que no aparece `inventario-chill`. El repositorio pertenece a la cuenta `JulianCodeLab`, y la cuenta de Sebastian tiene permiso de escritura, pero no de administrador; Travis CI solo permite activar un repositorio a quien lo administra. Por estas dos condiciones, la verificación con tarjeta y la falta de permisos de administrador, Travis CI no ejecutó builds del proyecto. El archivo `.travis.yml` queda preparado en el repositorio para activarlo si el propietario registra la cuenta, y la validación en la nube la realiza GitHub Actions.
 
 **Figura 3**
 
-*Resultado de la conexión de Travis CI con el repositorio*
+*Solicitud de verificación con tarjeta de crédito al ingresar a Travis CI*
 
-[PENDIENTE: captura]
+![](evidencias/E06-travis-ci-verificacion-tarjeta.png){width=16cm}
 
 *Nota.* Elaboración propia.
 
@@ -512,7 +514,8 @@ El 8 de diciembre de 2026, la ejecución #1 descargó el commit `49c12e7` de `ma
 | El push de la rama fue rechazado con el mensaje *refusing to allow an OAuth App to create or update workflow without workflow scope* | La sesión de GitHub CLI no tenía el permiso `workflow`, necesario para subir archivos a `.github/workflows/` | Ampliar el permiso con `gh auth refresh -h github.com -s workflow` y repetir el push |
 | `gh auth login` no terminaba | El código de un solo uso esperaba la autorización en el navegador | Ingresar el código en `https://github.com/login/device` |
 | Avisos *LF will be replaced by CRLF* al hacer commit | Conversión de fin de línea de Git en Windows; ya había aparecido en la Semana 5 | No afecta al pipeline ni a GitHub Actions |
-| Travis CI exige validar una tarjeta de crédito | Política actual de Travis CI | Usar GitHub Actions, autorizado por el docente |
+| Travis CI exige validar una tarjeta de crédito | Política actual de Travis CI | Omitir el registro de la tarjeta y usar GitHub Actions, autorizado por el docente |
+| `inventario-chill` no aparece en la lista de repositorios de Travis CI | El repositorio es de `JulianCodeLab` y la cuenta que ingresó no tiene permiso de administrador | Dejar `.travis.yml` preparado; el propietario puede activarlo desde su cuenta |
 | Codeship no tiene soporte | Fin de vida anunciado por CloudBees en enero de 2026 | Documentar sus características y la equivalencia, y consultar al docente |
 | Julian David Ortiz Bedoya, que tenía instalado Jenkins, no estaba disponible para la ejecución después de la integración | Jenkins corre en un equipo local y no en un servidor compartido | Instalar Jenkins en el equipo de Sebastian Serrano Almanza con los mismos comandos de la Semana 5 y registrar allí las credenciales con los mismos IDs |
 | En Git Bash, `docker exec jenkins cat /var/jenkins_home/...` respondió *No such file or directory* | Git Bash convierte las rutas que empiezan con `/` en rutas de Windows | Anteponer `MSYS_NO_PATHCONV=1` al comando, como en la Semana 5 |
