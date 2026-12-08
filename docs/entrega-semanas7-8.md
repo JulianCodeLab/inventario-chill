@@ -164,7 +164,7 @@ Referencias
 
 La integración continua busca que cada cambio se construya y se pruebe automáticamente, para detectar errores antes de que lleguen a la rama principal. En las entregas anteriores, el repositorio `inventario-chill` incorporó dos piezas de esa práctica: en la Semana 3, una aplicación Flask con CRUD de productos y una base PostgreSQL en dos contenedores Docker comunicados; en la Semana 5, un pipeline de Jenkins con las etapas Checkout, Build, Test y Deploy local.
 
-Jenkins es un servidor que el equipo instala y administra. En este proyecto corre en el equipo de Julian David Ortiz Bedoya. Travis CI, en cambio, es un servicio en la nube que se conecta con GitHub y valida automáticamente cada cambio de una rama y cada pull request, sin que el equipo mantenga un servidor (Oliveros Acosta, s.f.-b). Codeship cumplía un papel similar y, en su modalidad Pro, permitía definir los ambientes de construcción con contenedores (Oliveros Acosta, s.f.-a).
+Jenkins es un servidor que el equipo instala y administra. En la Semana 5 corrió en el equipo de Julian David Ortiz Bedoya; para esta entrega se instaló de la misma forma en el equipo de Sebastian Serrano Almanza, donde se ejecutó el pipeline sobre `main`. Travis CI, en cambio, es un servicio en la nube que se conecta con GitHub y valida automáticamente cada cambio de una rama y cada pull request, sin que el equipo mantenga un servidor (Oliveros Acosta, s.f.-b). Codeship cumplía un papel similar y, en su modalidad Pro, permitía definir los ambientes de construcción con contenedores (Oliveros Acosta, s.f.-a).
 
 Esta entrega completa la integración del proyecto con esas herramientas. Se reforzaron las pruebas automatizadas, se configuró Travis CI y, como Travis CI exige registrar una tarjeta de crédito, se implementó GitHub Actions, la alternativa gratuita que el docente autorizó en la sesión del 30 de noviembre. También se documenta el estado actual de Codeship y se consolidan el historial de cambios, la solución de problemas, las responsabilidades y las opiniones del grupo.
 
@@ -450,18 +450,21 @@ Frente a Jenkins, la herramienta en la nube aporta validación automática en ca
 
 ## Ejecución de Jenkins después de la integración
 
-Después de unir el pull request a `main`, el pipeline de Jenkins se ejecuta otra vez para validar los cambios de esta entrega:
+Después de unir el pull request #2 a `main`, el pipeline de Jenkins se ejecutó otra vez para validar los cambios de esta entrega. La ejecución se hizo en el equipo de Sebastian Serrano Almanza, con Windows 11 y Docker 29.10.1, siguiendo la misma instalación documentada en la Semana 5:
 
-1. Abrir `http://localhost:8080` y entrar al job `inventario-chill-ci`.
-2. En Configure, confirmar que la rama es `*/main`.
-3. Pulsar Build Now.
-4. Verificar las cuatro etapas exitosas, el reporte con 37 pruebas aprobadas, la línea `Aplicacion: HTTP 200` en la consola y los servicios `app` y `db` en estado *healthy*.
+1. Crear la red `jenkins` y el contenedor Docker-in-Docker `jenkins-docker` (`docker:dind`), con el puerto 5000 publicado en `127.0.0.1`.
+2. Construir la imagen personalizada `myjenkins:2.580.2-1`, sobre `jenkins/jenkins:2.580.2-jdk21`, con el cliente de Docker, Docker Compose y los plugins Git, Docker Pipeline, Pipeline, Pipeline: Declarative y Pipeline: Stage View.
+3. Ejecutar el contenedor `jenkins` con el puerto 8080 publicado en `127.0.0.1`, completar la configuración inicial en `http://localhost:8080` y registrar las cuatro credenciales `inventario-db-*` de tipo *Secret text*.
+4. Crear el job `inventario-chill-ci` de tipo Pipeline, con *Pipeline script from SCM*, el repositorio `https://github.com/JulianCodeLab/inventario-chill.git`, la rama `*/main` y el Script Path `Jenkinsfile`.
+5. Pulsar Construir ahora (*Build Now*) y verificar las cuatro etapas exitosas, el reporte de pruebas, la línea `Aplicacion: HTTP 200` en la consola y los servicios `app` y `db` en estado *healthy*.
+
+El 8 de diciembre de 2026, la ejecución #1 descargó el commit `49c12e7` de `main`, que corresponde a la unión del pull request #2, y terminó con *SUCCESS* en 2 min 8 s (Figura 7). La etapa Test aprobó las 37 pruebas sin fallas ni omisiones (Figura 8). En la etapa Deploy local, la aplicación respondió con HTTP 200 y los servicios `app` y `db` quedaron en estado *healthy* (Figura 9). La aplicación quedó disponible en `http://localhost:5000` (Figura 10). Las etapas Build y Deploy local tardaron más que en la Semana 5 (27 s y 1 min 7 s) porque, al ser una instalación nueva, Docker tuvo que descargar las imágenes `python:3.12-slim` y `postgres:16`. La salida completa de la consola se conserva en el archivo de evidencia `E10-jenkins-consola-build1.txt`.
 
 **Figura 7**
 
 *Ejecución del pipeline con las cuatro etapas exitosas después de la integración*
 
-[PENDIENTE: captura del Stage View]
+![](evidencias/E08-jenkins-stage-view.png){width=16cm}
 
 *Nota.* Elaboración propia.
 
@@ -469,7 +472,7 @@ Después de unir el pull request a `main`, el pipeline de Jenkins se ejecuta otr
 
 *Resultados de las 37 pruebas en Jenkins*
 
-[PENDIENTE: captura]
+![](evidencias/E09-jenkins-37-pruebas.png){width=16cm}
 
 *Nota.* Elaboración propia.
 
@@ -477,7 +480,7 @@ Después de unir el pull request a `main`, el pipeline de Jenkins se ejecuta otr
 
 *Salida de consola de la etapa Deploy local con respuesta HTTP 200*
 
-[PENDIENTE: captura]
+![](evidencias/E10-jenkins-consola-http200.png){width=16cm}
 
 *Nota.* Elaboración propia.
 
@@ -485,7 +488,7 @@ Después de unir el pull request a `main`, el pipeline de Jenkins se ejecuta otr
 
 *Aplicación Inventario Chill en localhost:5000*
 
-[PENDIENTE: captura]
+![](evidencias/E11-app-localhost-5000.png){width=16cm}
 
 *Nota.* Elaboración propia.
 
@@ -500,7 +503,7 @@ Después de unir el pull request a `main`, el pipeline de Jenkins se ejecuta otr
 | 6 dic. 2026 | `e2f96e8` | Configuración de Travis CI y del flujo de GitHub Actions |
 | 6 dic. 2026 | `1d35840` | Documentación de la entrega, guion del video y capturas |
 | 7 dic. 2026 | `3456d13` | Resultados de GitHub Actions y nuevas capturas |
-| [PENDIENTE] | [PENDIENTE] | Unión del pull request #2 a `main` |
+| 8 dic. 2026 | `49c12e7` | Unión del pull request #2 (`entrega-semanas7-8`) a `main` |
 
 # Solución de problemas
 
@@ -511,6 +514,9 @@ Después de unir el pull request a `main`, el pipeline de Jenkins se ejecuta otr
 | Avisos *LF will be replaced by CRLF* al hacer commit | Conversión de fin de línea de Git en Windows; ya había aparecido en la Semana 5 | No afecta al pipeline ni a GitHub Actions |
 | Travis CI exige validar una tarjeta de crédito | Política actual de Travis CI | Usar GitHub Actions, autorizado por el docente |
 | Codeship no tiene soporte | Fin de vida anunciado por CloudBees en enero de 2026 | Documentar sus características y la equivalencia, y consultar al docente |
+| Julian David Ortiz Bedoya, que tenía instalado Jenkins, no estaba disponible para la ejecución después de la integración | Jenkins corre en un equipo local y no en un servidor compartido | Instalar Jenkins en el equipo de Sebastian Serrano Almanza con los mismos comandos de la Semana 5 y registrar allí las credenciales con los mismos IDs |
+| En Git Bash, `docker exec jenkins cat /var/jenkins_home/...` respondió *No such file or directory* | Git Bash convierte las rutas que empiezan con `/` en rutas de Windows | Anteponer `MSYS_NO_PATHCONV=1` al comando, como en la Semana 5 |
+| La consola de Jenkins muestra `****-chill-jenkins` en lugar de `inventario-chill-jenkins` y un aviso de *Groovy String interpolation* | El valor de una credencial coincide con la palabra `inventario`; Jenkins oculta ese valor en toda la consola y lo detecta dentro del nombre de la imagen | No afecta el resultado ni expone secretos. Para una consola más legible, usar valores de credenciales que no aparezcan en otros textos del pipeline |
 | [PENDIENTE: otros problemas que haya tenido el grupo] | | |
 
 # Responsabilidades
@@ -543,7 +549,7 @@ Enlace: [PENDIENTE]
 
 # Conclusiones
 
-El proyecto `inventario-chill` quedó con dos niveles de integración continua que se complementan. En la nube, GitHub Actions valida automáticamente cada cambio y cada pull request: ejecuta las 37 pruebas y construye la imagen Docker, y su primera ejecución terminó con éxito en 31 segundos. En el equipo local, Jenkins conserva la construcción, las pruebas y el despliegue con la base de datos PostgreSQL real.
+El proyecto `inventario-chill` quedó con dos niveles de integración continua que se complementan. En la nube, GitHub Actions valida automáticamente cada cambio y cada pull request: ejecuta las 37 pruebas y construye la imagen Docker, y su primera ejecución terminó con éxito en 31 segundos. En el equipo local, Jenkins conserva la construcción, las pruebas y el despliegue con la base de datos PostgreSQL real; su ejecución sobre `main`, después de unir el pull request #2, terminó con las cuatro etapas exitosas y la aplicación respondiendo con HTTP 200.
 
 Las pruebas pasaron de 33 a 37 y ahora verifican, en cada operación CRUD, la sentencia SQL y los datos que la aplicación envía a la base. Su alcance tiene un límite: usan una base simulada, así que la persistencia real la comprueba el despliegue de Jenkins.
 

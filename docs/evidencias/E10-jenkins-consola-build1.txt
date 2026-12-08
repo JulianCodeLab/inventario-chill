@@ -1,0 +1,808 @@
+<result>SUCCESS</result>
+Started by user sebastian serrano
+Obtained Jenkinsfile from git https://github.com/JulianCodeLab/inventario-chill.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/inventario-chill-ci
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of $DB_USER or $DB_NAME or $DB_HOST or $DB_PASSWORD
+[Pipeline] {
+[Pipeline] withEnv
+Warning: A secret was passed to "withEnv" using Groovy String interpolation, which is insecure.
+		 Affected argument(s) used the following variable(s): [DB_NAME]
+		 See https://jenkins.io/redirect/groovy-string-interpolation for details.
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 20 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+The recommended git tool is: git
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/JulianCodeLab/****-chill.git
+ > git init /var/jenkins_home/workspace/****-chill-ci # timeout=10
+Fetching upstream changes from https://github.com/JulianCodeLab/****-chill.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/JulianCodeLab/****-chill.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url https://github.com/JulianCodeLab/****-chill.git # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 49c12e77b37efd582444e2bcf03edf26dddbbaa6 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 49c12e77b37efd582444e2bcf03edf26dddbbaa6 # timeout=10
+Commit message: "Merge pull request #2 from JulianCodeLab/entrega-semanas7-8"
+First time build. Skipping changelog.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build)
+[Pipeline] sh
++ docker build -t ****-chill-app:1 .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  24.73MB
+Step 1/10 : FROM python:3.12-slim
+3.12-slim: Pulling from library/python
+40748add9f4f: Pulling fs layer
+e3e428093f5e: Pulling fs layer
+286d8c291daa: Pulling fs layer
+30cf67d7101c: Pulling fs layer
+286d8c291daa: Download complete
+30cf67d7101c: Download complete
+e3e428093f5e: Download complete
+21a336b2ac9e: Download complete
+111e8faa2bc5: Download complete
+40748add9f4f: Download complete
+40748add9f4f: Pull complete
+30cf67d7101c: Pull complete
+e3e428093f5e: Pull complete
+286d8c291daa: Pull complete
+Digest: sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Status: Downloaded newer image for python:3.12-slim
+ ---> 5b5fe805d367
+Step 2/10 : ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1
+ ---> Running in 92b6ca534099
+ ---> Removed intermediate container 92b6ca534099
+ ---> f14bbc9792e6
+Step 3/10 : WORKDIR /app
+ ---> Running in aebf87a47a68
+ ---> Removed intermediate container aebf87a47a68
+ ---> b0245b255613
+Step 4/10 : COPY app/requirements.txt .
+ ---> a46c1d6a079d
+Step 5/10 : RUN pip install --no-cache-dir -r requirements.txt
+ ---> Running in f91dd0792a77
+Collecting Flask<4,>=3.1 (from -r requirements.txt (line 1))
+  Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+Collecting psycopg<4,>=3.2 (from psycopg[binary]<4,>=3.2->-r requirements.txt (line 2))
+  Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+Collecting blinker>=1.9.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+  Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+Collecting click>=8.1.3 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting itsdangerous>=2.2.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+  Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+Collecting jinja2>=3.1.2 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting markupsafe>=2.1.1 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+  Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Collecting werkzeug>=3.1.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+  Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+Collecting typing-extensions>=4.6 (from psycopg<4,>=3.2->psycopg[binary]<4,>=3.2->-r requirements.txt (line 2))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting psycopg-binary==3.3.10 (from psycopg[binary]<4,>=3.2->-r requirements.txt (line 2))
+  Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 7.2 MB/s eta 0:00:00
+Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+Installing collected packages: typing-extensions, psycopg-binary, markupsafe, itsdangerous, click, blinker, werkzeug, psycopg, jinja2, Flask
+Successfully installed Flask-3.1.3 blinker-1.9.0 click-8.5.1 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 psycopg-3.3.10 psycopg-binary-3.3.10 typing-extensions-4.16.0 werkzeug-3.1.9
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m[91m
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[0m ---> Removed intermediate container f91dd0792a77
+ ---> 5e17ed0dfb25
+Step 6/10 : RUN useradd --create-home appuser
+ ---> Running in ae1fd04ca3a4
+ ---> Removed intermediate container ae1fd04ca3a4
+ ---> 219a68533abb
+Step 7/10 : COPY --chown=appuser:appuser app/ .
+ ---> 1eb95aec4df7
+Step 8/10 : USER appuser
+ ---> Running in 080102662c9f
+ ---> Removed intermediate container 080102662c9f
+ ---> a28635e7e2bf
+Step 9/10 : EXPOSE 5000
+ ---> Running in 3decc4f768a6
+ ---> Removed intermediate container 3decc4f768a6
+ ---> 417bd33ccfa1
+Step 10/10 : CMD ["python", "app.py"]
+ ---> Running in d26d791de64c
+ ---> Removed intermediate container d26d791de64c
+ ---> afa83789e01b
+Successfully built afa83789e01b
+Successfully tagged ****-chill-app:1
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] getContext
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] sh
++ docker inspect -f . python:3.12-slim
+.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] withDockerContainer
+Jenkins seems to be running inside container adfa4a5c47e8b58748c8a822a0ea3d939074a34e87512d0912b33476c69cfd5a
+but /var/jenkins_home/workspace/****-chill-ci could not be found among []
+but /var/jenkins_home/workspace/****-chill-ci@tmp could not be found among []
+$ docker run -t -d -u 1000:1000 -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -w /var/jenkins_home/workspace/****-chill-ci -v /var/jenkins_home/workspace/****-chill-ci:/var/jenkins_home/workspace/****-chill-ci:rw,z -v /var/jenkins_home/workspace/****-chill-ci@tmp:/var/jenkins_home/workspace/****-chill-ci@tmp:rw,z -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** python:3.12-slim cat
+$ docker top ae6f450d3544ab84b434caff850b60b7c6f65a8681f2de23a52ec8c352b9e09f -eo pid,comm
+[Pipeline] {
+[Pipeline] sh
++ python -m pip install --no-cache-dir --user -r app/requirements.txt pytest>=8,<10
+Collecting pytest<10,>=8
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting Flask<4,>=3.1 (from -r app/requirements.txt (line 1))
+  Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+Collecting psycopg<4,>=3.2 (from psycopg[binary]<4,>=3.2->-r app/requirements.txt (line 2))
+  Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+Collecting iniconfig>=2 (from pytest<10,>=8)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest<10,>=8)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest<10,>=8)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest<10,>=8)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting blinker>=1.9.0 (from Flask<4,>=3.1->-r app/requirements.txt (line 1))
+  Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+Collecting click>=8.1.3 (from Flask<4,>=3.1->-r app/requirements.txt (line 1))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting itsdangerous>=2.2.0 (from Flask<4,>=3.1->-r app/requirements.txt (line 1))
+  Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+Collecting jinja2>=3.1.2 (from Flask<4,>=3.1->-r app/requirements.txt (line 1))
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting markupsafe>=2.1.1 (from Flask<4,>=3.1->-r app/requirements.txt (line 1))
+  Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Collecting werkzeug>=3.1.0 (from Flask<4,>=3.1->-r app/requirements.txt (line 1))
+  Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+Collecting typing-extensions>=4.6 (from psycopg<4,>=3.2->psycopg[binary]<4,>=3.2->-r app/requirements.txt (line 2))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting psycopg-binary==3.3.10 (from psycopg[binary]<4,>=3.2->-r app/requirements.txt (line 2))
+  Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 6.6 MB/s eta 0:00:00
+Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 11.0 MB/s eta 0:00:00
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+Installing collected packages: typing-extensions, pygments, psycopg-binary, pluggy, packaging, markupsafe, itsdangerous, iniconfig, click, blinker, werkzeug, pytest, psycopg, jinja2, Flask
+  WARNING: The script pygmentize is installed in '/tmp/.local/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The scripts py.test and pytest are installed in '/tmp/.local/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The script flask is installed in '/tmp/.local/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed Flask-3.1.3 blinker-1.9.0 click-8.5.1 iniconfig-2.3.1 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 packaging-26.4 pluggy-1.7.0 psycopg-3.3.10 psycopg-binary-3.3.10 pygments-2.21.0 pytest-9.2.0 typing-extensions-4.16.0 werkzeug-3.1.9
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[Pipeline] sh
++ python -m pytest app/tests/ -v --junitxml=reports/pytest.xml
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /var/jenkins_home/workspace/****-chill-ci
+collecting ... collected 37 items
+
+app/tests/test_app.py::test_validacion_limpia_espacios_y_conserva_decimal PASSED [  2%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[nombre-] PASSED      [  5%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[nombre-   ] PASSED   [  8%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[nombre-valor2] PASSED [ 10%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[descripcion-valor3] PASSED [ 13%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad--1] PASSED  [ 16%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad-1.5] PASSED [ 18%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad-texto] PASSED [ 21%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[cantidad-2147483648] PASSED [ 24%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio--1] PASSED    [ 27%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-texto] PASSED [ 29%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-NaN] PASSED   [ 32%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-Infinity] PASSED [ 35%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-10000000000] PASSED [ 37%]
+app/tests/test_app.py::test_rechaza_datos_invalidos[precio-1.001] PASSED [ 40%]
+app/tests/test_app.py::test_acepta_cantidad_y_precio_cero PASSED         [ 43%]
+app/tests/test_app.py::test_consulta_****_vacio PASSED             [ 45%]
+app/tests/test_app.py::test_lista_productos_registrados PASSED           [ 48%]
+app/tests/test_app.py::test_busqueda_trata_el_texto_como_parametro PASSED [ 51%]
+app/tests/test_app.py::test_escapa_html_de_productos PASSED              [ 54%]
+app/tests/test_app.py::test_registra_producto_y_confirma_al_usuario PASSED [ 56%]
+app/tests/test_app.py::test_cambios_sin_token_no_acceden_a_la_base[/productos] PASSED [ 59%]
+app/tests/test_app.py::test_cambios_sin_token_no_acceden_a_la_base[/productos/1/actualizar] PASSED [ 62%]
+app/tests/test_app.py::test_cambios_sin_token_no_acceden_a_la_base[/productos/1/eliminar] PASSED [ 64%]
+app/tests/test_app.py::test_cambios_con_token_incorrecto_no_acceden_a_la_base[/productos] PASSED [ 67%]
+app/tests/test_app.py::test_cambios_con_token_incorrecto_no_acceden_a_la_base[/productos/1/actualizar] PASSED [ 70%]
+app/tests/test_app.py::test_cambios_con_token_incorrecto_no_acceden_a_la_base[/productos/1/eliminar] PASSED [ 72%]
+app/tests/test_app.py::test_registro_invalido_no_escribe PASSED          [ 75%]
+app/tests/test_app.py::test_formulario_editar_muestra_producto PASSED    [ 78%]
+app/tests/test_app.py::test_actualiza_producto PASSED                    [ 81%]
+app/tests/test_app.py::test_actualizacion_invalida_no_escribe PASSED     [ 83%]
+app/tests/test_app.py::test_elimina_producto PASSED                      [ 86%]
+app/tests/test_app.py::test_producto_inexistente_devuelve_404[/productos/999/editar-get] PASSED [ 89%]
+app/tests/test_app.py::test_producto_inexistente_devuelve_404[/productos/999/actualizar-post] PASSED [ 91%]
+app/tests/test_app.py::test_producto_inexistente_devuelve_404[/productos/999/eliminar-post] PASSED [ 94%]
+app/tests/test_app.py::test_health_consulta_base PASSED                  [ 97%]
+app/tests/test_app.py::test_error_postgresql_no_expone_detalles PASSED   [100%]
+
+- generated xml file: /var/jenkins_home/workspace/****-chill-ci/reports/pytest.xml -
+============================== 37 passed in 1.00s ==============================
+Post stage
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] }
+$ docker stop --time=1 ae6f450d3544ab84b434caff850b60b7c6f65a8681f2de23a52ec8c352b9e09f
+$ docker rm -f --volumes ae6f450d3544ab84b434caff850b60b7c6f65a8681f2de23a52ec8c352b9e09f
+[Pipeline] // withDockerContainer
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy local)
+[Pipeline] sh
++ set -eu
++ test db = db
++ docker compose -p ****-chill-jenkins -f docker-compose.yml -f docker-compose.jenkins.yml config --quiet
++ docker compose -p ****-chill-jenkins -f docker-compose.yml -f docker-compose.jenkins.yml up -d --no-build --wait --wait-timeout 120
+ Image postgres:16 Pulling 
+ cfa3776983f1 Pulling fs layer 0B
+ 72bd85048465 Pulling fs layer 0B
+ 91d82016f303 Pulling fs layer 0B
+ cc2ed79b34db Pulling fs layer 0B
+ c362828e9ca3 Pulling fs layer 0B
+ 40748add9f4f Pulling fs layer 0B
+ 1be8baae3c53 Pulling fs layer 0B
+ e91b6b814ba6 Pulling fs layer 0B
+ 46e4f78fd254 Pulling fs layer 0B
+ 3b9319a24e33 Pulling fs layer 0B
+ 9be9d0609035 Pulling fs layer 0B
+ 111f378001d9 Pulling fs layer 0B
+ 34ff39ac908b Pulling fs layer 0B
+ 40748add9f4f Already exists 0B
+ 72bd85048465 Download complete 0B
+ cc2ed79b34db Download complete 0B
+ cfa3776983f1 Download complete 0B
+ 91d82016f303 Download complete 0B
+ 1be8baae3c53 Download complete 0B
+ 1be8baae3c53 Extracting 1B
+ c362828e9ca3 Download complete 0B
+ 1be8baae3c53 Extracting 1B
+ 1be8baae3c53 Extracting 1B
+ 46e4f78fd254 Download complete 0B
+ 1be8baae3c53 Extracting 1B
+ 9be9d0609035 Download complete 0B
+ 1be8baae3c53 Extracting 1B
+ e91b6b814ba6 Downloading 1.049MB
+ 1be8baae3c53 Extracting 1B
+ e91b6b814ba6 Downloading 1.049MB
+ 1be8baae3c53 Extracting 1B
+ e91b6b814ba6 Downloading 1.049MB
+ 1be8baae3c53 Extracting 1B
+ e91b6b814ba6 Downloading 2.097MB
+ 1be8baae3c53 Extracting 1B
+ e91b6b814ba6 Downloading 2.097MB
+ 1be8baae3c53 Extracting 1B
+ 3b9319a24e33 Downloading 1.049MB
+ e91b6b814ba6 Downloading 2.097MB
+ 1be8baae3c53 Extracting 1B
+ e91b6b814ba6 Downloading 3.146MB
+ 3b9319a24e33 Downloading 1.049MB
+ 1be8baae3c53 Extracting 2B
+ e91b6b814ba6 Downloading 3.146MB
+ 3b9319a24e33 Downloading 1.049MB
+ 1be8baae3c53 Extracting 2B
+ 111f378001d9 Downloading 1.049MB
+ 3b9319a24e33 Downloading 1.049MB
+ e91b6b814ba6 Downloading 3.146MB
+ 1be8baae3c53 Extracting 2B
+ 3b9319a24e33 Downloading 1.049MB
+ e91b6b814ba6 Downloading 4.194MB
+ 111f378001d9 Downloading 1.049MB
+ 1be8baae3c53 Extracting 2B
+ e91b6b814ba6 Downloading 4.194MB
+ 111f378001d9 Downloading 1.049MB
+ 3b9319a24e33 Downloading 1.049MB
+ 1be8baae3c53 Extracting 2B
+ e91b6b814ba6 Downloading 4.194MB
+ 111f378001d9 Downloading 1.049MB
+ 3b9319a24e33 Downloading 1.049MB
+ 1be8baae3c53 Extracting 2B
+ 111f378001d9 Downloading 1.049MB
+ 3b9319a24e33 Downloading 2.097MB
+ e91b6b814ba6 Downloading 4.194MB
+ 1be8baae3c53 Extracting 2B
+ 111f378001d9 Downloading 1.049MB
+ 3b9319a24e33 Downloading 2.097MB
+ e91b6b814ba6 Downloading 5.243MB
+ 1be8baae3c53 Extracting 2B
+ 3b9319a24e33 Downloading 2.097MB
+ e91b6b814ba6 Downloading 5.243MB
+ 111f378001d9 Downloading 1.049MB
+ 1be8baae3c53 Extracting 2B
+ 3b9319a24e33 Downloading 2.097MB
+ e91b6b814ba6 Downloading 5.243MB
+ 111f378001d9 Downloading 1.049MB
+ 1be8baae3c53 Extracting 2B
+ e91b6b814ba6 Download complete 0B
+ 111f378001d9 Downloading 2.097MB
+ 3b9319a24e33 Downloading 2.097MB
+ 1be8baae3c53 Extracting 3B
+ 3b9319a24e33 Downloading 2.097MB
+ 34ff39ac908b Download complete 0B
+ 111f378001d9 Downloading 2.097MB
+ 1be8baae3c53 Extracting 3B
+ 111f378001d9 Downloading 2.097MB
+ 3b9319a24e33 Downloading 2.097MB
+ 1be8baae3c53 Extracting 3B
+ 111f378001d9 Downloading 2.097MB
+ 3b9319a24e33 Downloading 3.146MB
+ 1be8baae3c53 Pull complete 0B
+ e91b6b814ba6 Extracting 1B
+ 111f378001d9 Downloading 2.097MB
+ 7aa47411d7c7 Download complete 0B
+ 3b9319a24e33 Downloading 3.146MB
+ e91b6b814ba6 Extracting 1B
+ 111f378001d9 Downloading 2.097MB
+ 3b9319a24e33 Downloading 3.146MB
+ e91b6b814ba6 Extracting 1B
+ 3b9319a24e33 Downloading 4.194MB
+ 111f378001d9 Downloading 2.097MB
+ e91b6b814ba6 Extracting 1B
+ 3b9319a24e33 Downloading 4.194MB
+ 111f378001d9 Downloading 2.097MB
+ 46e4f78fd254 Extracting 1B
+ e91b6b814ba6 Pull complete 0B
+ 3b9319a24e33 Downloading 4.194MB
+ 111f378001d9 Downloading 3.146MB
+ 46e4f78fd254 Extracting 1B
+ 111f378001d9 Downloading 3.146MB
+ 636bc81cf18f Downloading 1.049MB
+ 3b9319a24e33 Downloading 4.194MB
+ 46e4f78fd254 Pull complete 0B
+ 636bc81cf18f Downloading 1.049MB
+ 3b9319a24e33 Downloading 5.243MB
+ 111f378001d9 Downloading 3.146MB
+ 3b9319a24e33 Downloading 5.243MB
+ 111f378001d9 Downloading 3.146MB
+ 636bc81cf18f Downloading 1.049MB
+ 111f378001d9 Downloading 3.146MB
+ 636bc81cf18f Downloading 1.049MB
+ 3b9319a24e33 Downloading 5.243MB
+ 111f378001d9 Downloading 3.146MB
+ 636bc81cf18f Downloading 1.049MB
+ 3b9319a24e33 Downloading 5.243MB
+ 636bc81cf18f Downloading 2.097MB
+ 3b9319a24e33 Downloading 6.291MB
+ 111f378001d9 Downloading 3.146MB
+ 111f378001d9 Downloading 3.146MB
+ 636bc81cf18f Downloading 2.097MB
+ 3b9319a24e33 Downloading 6.291MB
+ 111f378001d9 Downloading 3.146MB
+ 636bc81cf18f Downloading 2.097MB
+ 3b9319a24e33 Downloading 6.291MB
+ 111f378001d9 Downloading 3.146MB
+ 636bc81cf18f Downloading 2.097MB
+ 3b9319a24e33 Downloading 6.291MB
+ 636bc81cf18f Downloading 3.146MB
+ 3b9319a24e33 Downloading 7.34MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 3.146MB
+ 3b9319a24e33 Downloading 7.34MB
+ 111f378001d9 Downloading 4.194MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 3.146MB
+ 3b9319a24e33 Downloading 7.34MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 3.146MB
+ 3b9319a24e33 Downloading 7.34MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 4.194MB
+ 3b9319a24e33 Downloading 8.389MB
+ 3b9319a24e33 Downloading 8.389MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 4.194MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 4.194MB
+ 3b9319a24e33 Downloading 8.389MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 4.194MB
+ 3b9319a24e33 Downloading 8.389MB
+ 111f378001d9 Downloading 4.194MB
+ 636bc81cf18f Downloading 5.243MB
+ 3b9319a24e33 Downloading 8.389MB
+ 636bc81cf18f Downloading 5.243MB
+ 3b9319a24e33 Downloading 9.437MB
+ 111f378001d9 Downloading 4.194MB
+ 111f378001d9 Downloading 5.243MB
+ 636bc81cf18f Downloading 6.064MB
+ 3b9319a24e33 Downloading 9.437MB
+ 111f378001d9 Downloading 5.243MB
+ 636bc81cf18f Download complete 0B
+ 3b9319a24e33 Downloading 9.437MB
+ 3b9319a24e33 Downloading 10.49MB
+ 111f378001d9 Downloading 5.243MB
+ 3b9319a24e33 Downloading 10.49MB
+ 111f378001d9 Downloading 5.243MB
+ 111f378001d9 Downloading 5.243MB
+ 3b9319a24e33 Downloading 10.49MB
+ 111f378001d9 Downloading 5.243MB
+ 3b9319a24e33 Downloading 11.53MB
+ 111f378001d9 Downloading 5.243MB
+ 3b9319a24e33 Downloading 12.58MB
+ 111f378001d9 Downloading 5.243MB
+ 3b9319a24e33 Downloading 12.58MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 13.63MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 13.63MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 14.68MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 14.68MB
+ 3b9319a24e33 Downloading 15.73MB
+ 111f378001d9 Downloading 6.291MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 15.73MB
+ 3b9319a24e33 Downloading 16.78MB
+ 111f378001d9 Downloading 6.291MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 16.78MB
+ 3b9319a24e33 Downloading 16.78MB
+ 111f378001d9 Downloading 6.291MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 16.78MB
+ 111f378001d9 Downloading 6.291MB
+ 3b9319a24e33 Downloading 17.83MB
+ 3b9319a24e33 Downloading 17.83MB
+ 111f378001d9 Downloading 7.34MB
+ 3b9319a24e33 Downloading 18.87MB
+ 111f378001d9 Downloading 7.34MB
+ 3b9319a24e33 Downloading 18.87MB
+ 111f378001d9 Downloading 7.34MB
+ 111f378001d9 Downloading 8.204MB
+ 3b9319a24e33 Downloading 19.92MB
+ 111f378001d9 Download complete 0B
+ 3b9319a24e33 Downloading 19.92MB
+ 111f378001d9 Extracting 1B
+ 3b9319a24e33 Downloading 20.97MB
+ 111f378001d9 Extracting 1B
+ 3b9319a24e33 Downloading 20.97MB
+ 111f378001d9 Extracting 1B
+ 3b9319a24e33 Downloading 22.02MB
+ 111f378001d9 Extracting 1B
+ 3b9319a24e33 Downloading 23.07MB
+ 111f378001d9 Extracting 1B
+ 3b9319a24e33 Downloading 23.07MB
+ 111f378001d9 Extracting 1B
+ 3b9319a24e33 Downloading 24.12MB
+ 111f378001d9 Extracting 1B
+ 3b9319a24e33 Downloading 24.12MB
+ c362828e9ca3 Extracting 1B
+ 111f378001d9 Pull complete 0B
+ 3b9319a24e33 Downloading 25.17MB
+ c362828e9ca3 Extracting 1B
+ 3b9319a24e33 Downloading 26.21MB
+ c362828e9ca3 Pull complete 0B
+ 9be9d0609035 Extracting 1B
+ 3b9319a24e33 Downloading 26.21MB
+ 72bd85048465 Pull complete 0B
+ 9be9d0609035 Pull complete 0B
+ 3b9319a24e33 Downloading 27.26MB
+ 3b9319a24e33 Downloading 27.26MB
+ 3b9319a24e33 Downloading 28.31MB
+ 3b9319a24e33 Downloading 29.36MB
+ 3b9319a24e33 Downloading 29.36MB
+ 3b9319a24e33 Downloading 30.41MB
+ 3b9319a24e33 Downloading 30.41MB
+ 3b9319a24e33 Downloading 31.46MB
+ 3b9319a24e33 Downloading 31.46MB
+ 3b9319a24e33 Downloading 32.51MB
+ 3b9319a24e33 Downloading 33.55MB
+ 3b9319a24e33 Downloading 33.55MB
+ 3b9319a24e33 Downloading 34.6MB
+ 3b9319a24e33 Downloading 34.6MB
+ 3b9319a24e33 Downloading 35.65MB
+ 3b9319a24e33 Downloading 36.7MB
+ 3b9319a24e33 Downloading 36.7MB
+ 3b9319a24e33 Downloading 37.75MB
+ 3b9319a24e33 Downloading 37.75MB
+ 3b9319a24e33 Downloading 38.8MB
+ 3b9319a24e33 Downloading 38.8MB
+ 3b9319a24e33 Downloading 39.85MB
+ 3b9319a24e33 Downloading 40.89MB
+ 3b9319a24e33 Downloading 40.89MB
+ 3b9319a24e33 Downloading 41.94MB
+ 3b9319a24e33 Downloading 41.94MB
+ 3b9319a24e33 Downloading 42.99MB
+ 3b9319a24e33 Downloading 44.04MB
+ 3b9319a24e33 Downloading 44.04MB
+ 3b9319a24e33 Downloading 45.09MB
+ 3b9319a24e33 Downloading 45.09MB
+ 3b9319a24e33 Downloading 46.14MB
+ 3b9319a24e33 Downloading 46.14MB
+ 3b9319a24e33 Downloading 47.19MB
+ 3b9319a24e33 Downloading 48.23MB
+ 3b9319a24e33 Downloading 48.23MB
+ 3b9319a24e33 Downloading 49.28MB
+ 3b9319a24e33 Downloading 49.28MB
+ 3b9319a24e33 Downloading 50.33MB
+ 3b9319a24e33 Downloading 51.38MB
+ 3b9319a24e33 Downloading 51.38MB
+ 3b9319a24e33 Downloading 52.43MB
+ 3b9319a24e33 Downloading 52.43MB
+ 3b9319a24e33 Downloading 53.48MB
+ 3b9319a24e33 Downloading 53.48MB
+ 3b9319a24e33 Downloading 54.53MB
+ 3b9319a24e33 Downloading 55.57MB
+ 3b9319a24e33 Downloading 55.57MB
+ 3b9319a24e33 Downloading 56.62MB
+ 3b9319a24e33 Downloading 56.62MB
+ 3b9319a24e33 Downloading 57.67MB
+ 3b9319a24e33 Downloading 58.72MB
+ 3b9319a24e33 Downloading 58.72MB
+ 3b9319a24e33 Downloading 59.77MB
+ 3b9319a24e33 Downloading 59.77MB
+ 3b9319a24e33 Downloading 60.82MB
+ 3b9319a24e33 Downloading 60.82MB
+ 3b9319a24e33 Downloading 61.87MB
+ 3b9319a24e33 Downloading 61.87MB
+ 3b9319a24e33 Downloading 62.91MB
+ 3b9319a24e33 Downloading 62.91MB
+ 3b9319a24e33 Downloading 62.91MB
+ 3b9319a24e33 Downloading 63.96MB
+ 3b9319a24e33 Downloading 63.96MB
+ 3b9319a24e33 Downloading 63.96MB
+ 3b9319a24e33 Downloading 65.01MB
+ 3b9319a24e33 Downloading 65.01MB
+ 3b9319a24e33 Downloading 66.06MB
+ 3b9319a24e33 Downloading 66.06MB
+ 3b9319a24e33 Downloading 67.11MB
+ 3b9319a24e33 Downloading 67.11MB
+ 3b9319a24e33 Downloading 68.16MB
+ 3b9319a24e33 Downloading 68.16MB
+ 3b9319a24e33 Downloading 69.21MB
+ 3b9319a24e33 Downloading 69.21MB
+ 3b9319a24e33 Downloading 70.25MB
+ 3b9319a24e33 Downloading 70.25MB
+ 3b9319a24e33 Downloading 71.3MB
+ 3b9319a24e33 Downloading 71.3MB
+ 3b9319a24e33 Downloading 71.3MB
+ 3b9319a24e33 Downloading 71.3MB
+ 3b9319a24e33 Downloading 72.35MB
+ 3b9319a24e33 Downloading 72.35MB
+ 3b9319a24e33 Downloading 73.4MB
+ 3b9319a24e33 Downloading 74.45MB
+ 3b9319a24e33 Downloading 74.45MB
+ 3b9319a24e33 Downloading 75.5MB
+ 3b9319a24e33 Downloading 76.55MB
+ 3b9319a24e33 Downloading 76.55MB
+ 3b9319a24e33 Downloading 76.55MB
+ 3b9319a24e33 Downloading 77.59MB
+ 3b9319a24e33 Downloading 78.64MB
+ 3b9319a24e33 Downloading 78.64MB
+ 3b9319a24e33 Downloading 79.69MB
+ 3b9319a24e33 Downloading 79.69MB
+ 3b9319a24e33 Downloading 80.74MB
+ 3b9319a24e33 Downloading 80.74MB
+ 3b9319a24e33 Downloading 81.79MB
+ 3b9319a24e33 Downloading 81.79MB
+ 3b9319a24e33 Downloading 82.84MB
+ 3b9319a24e33 Downloading 82.84MB
+ 3b9319a24e33 Downloading 83.89MB
+ 3b9319a24e33 Downloading 83.89MB
+ 3b9319a24e33 Downloading 84.93MB
+ 3b9319a24e33 Downloading 85.98MB
+ 3b9319a24e33 Downloading 85.98MB
+ 3b9319a24e33 Downloading 87.03MB
+ 3b9319a24e33 Downloading 87.03MB
+ 3b9319a24e33 Downloading 88.08MB
+ 3b9319a24e33 Downloading 88.08MB
+ 3b9319a24e33 Downloading 89.13MB
+ 3b9319a24e33 Downloading 89.13MB
+ 3b9319a24e33 Downloading 90.18MB
+ 3b9319a24e33 Downloading 90.18MB
+ 3b9319a24e33 Downloading 91.23MB
+ 3b9319a24e33 Downloading 92.27MB
+ 3b9319a24e33 Downloading 92.27MB
+ 3b9319a24e33 Downloading 93.32MB
+ 3b9319a24e33 Downloading 93.32MB
+ 3b9319a24e33 Downloading 94.37MB
+ 3b9319a24e33 Downloading 95.42MB
+ 3b9319a24e33 Downloading 95.42MB
+ 3b9319a24e33 Downloading 96.47MB
+ 3b9319a24e33 Downloading 96.47MB
+ 3b9319a24e33 Downloading 97.52MB
+ 3b9319a24e33 Downloading 97.52MB
+ 3b9319a24e33 Downloading 98.57MB
+ 3b9319a24e33 Downloading 99.61MB
+ 3b9319a24e33 Downloading 99.61MB
+ 3b9319a24e33 Downloading 100.7MB
+ 3b9319a24e33 Downloading 100.7MB
+ 3b9319a24e33 Downloading 101.7MB
+ 3b9319a24e33 Downloading 101.7MB
+ 3b9319a24e33 Downloading 102.8MB
+ 3b9319a24e33 Downloading 102.8MB
+ 3b9319a24e33 Downloading 103.8MB
+ 3b9319a24e33 Downloading 104.9MB
+ 3b9319a24e33 Downloading 104.9MB
+ 3b9319a24e33 Downloading 105.9MB
+ 3b9319a24e33 Downloading 105.9MB
+ 3b9319a24e33 Downloading 107MB
+ 3b9319a24e33 Downloading 107MB
+ 3b9319a24e33 Downloading 108MB
+ 3b9319a24e33 Downloading 109.1MB
+ 3b9319a24e33 Downloading 109.1MB
+ 3b9319a24e33 Downloading 110.1MB
+ 3b9319a24e33 Downloading 110.1MB
+ 3b9319a24e33 Downloading 111.1MB
+ 3b9319a24e33 Downloading 112.2MB
+ 3b9319a24e33 Downloading 112.2MB
+ 3b9319a24e33 Downloading 113.2MB
+ 3b9319a24e33 Downloading 113.2MB
+ 3b9319a24e33 Downloading 114.3MB
+ 3b9319a24e33 Downloading 114.3MB
+ 3b9319a24e33 Downloading 115.3MB
+ 3b9319a24e33 Downloading 116.4MB
+ 3b9319a24e33 Downloading 116.4MB
+ 3b9319a24e33 Downloading 117.4MB
+ 3b9319a24e33 Downloading 117.4MB
+ 3b9319a24e33 Downloading 118.5MB
+ 3b9319a24e33 Downloading 119.1MB
+ 3b9319a24e33 Downloading 119.1MB
+ 3b9319a24e33 Downloading 119.1MB
+ 3b9319a24e33 Downloading 119.1MB
+ 3b9319a24e33 Downloading 119.1MB
+ 3b9319a24e33 Download complete 0B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 1B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 2B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 3B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 4B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 5B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 6B
+ 3b9319a24e33 Extracting 7B
+ 3b9319a24e33 Extracting 7B
+ 3b9319a24e33 Pull complete 0B
+ cc2ed79b34db Extracting 1B
+ cc2ed79b34db Extracting 1B
+ cc2ed79b34db Extracting 1B
+ cc2ed79b34db Extracting 1B
+ cc2ed79b34db Pull complete 0B
+ 34ff39ac908b Extracting 1B
+ 34ff39ac908b Pull complete 0B
+ 91d82016f303 Extracting 1B
+ 91d82016f303 Extracting 1B
+ 91d82016f303 Extracting 1B
+ 91d82016f303 Pull complete 0B
+ cfa3776983f1 Extracting 1B
+ cfa3776983f1 Pull complete 0B
+ Image postgres:16 Pulled 
+ Network ****-chill-jenkins_****-red Creating 
+ Volume ****-chill-jenkins_postgres_data Creating 
+ Volume ****-chill-jenkins_postgres_data Created 
+ Network ****-chill-jenkins_****-red Created 
+ Container ****-chill-jenkins-db-1 Creating 
+ Container ****-chill-jenkins-db-1 Created 
+ Container ****-chill-jenkins-app-1 Creating 
+ Container ****-chill-jenkins-app-1 Created 
+ Container ****-chill-jenkins-db-1 Starting 
+ Container ****-chill-jenkins-db-1 Started 
+ Container ****-chill-jenkins-db-1 Waiting 
+ Container ****-chill-jenkins-db-1 Healthy 
+ Container ****-chill-jenkins-app-1 Starting 
+ Container ****-chill-jenkins-app-1 Started 
+ Container ****-chill-jenkins-app-1 Waiting 
+ Container ****-chill-jenkins-db-1 Waiting 
+ Container ****-chill-jenkins-db-1 Healthy 
+ Container ****-chill-jenkins-app-1 Healthy 
++ docker compose -p ****-chill-jenkins -f docker-compose.yml -f docker-compose.jenkins.yml exec -T app python -c import urllib.request; r = urllib.request.urlopen("http://127.0.0.1:5000/", timeout=10); assert r.status == 200; print("Aplicacion: HTTP 200")
+Aplicacion: HTTP 200
++ docker compose -p ****-chill-jenkins -f docker-compose.yml -f docker-compose.jenkins.yml ps
+NAME                             IMAGE                    COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+****-chill-jenkins-app-1   ****-chill-app:1   "python app.py"          app       20 seconds ago   Up 7 seconds (healthy)    0.0.0.0:5000->5000/tcp
+****-chill-jenkins-db-1    postgres:16              "docker-entrypoint.s…"   db        25 seconds ago   Up 18 seconds (healthy)   5432/tcp
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
